@@ -1,0 +1,8 @@
+# Feature representation handed to the model (Phase F5). `kind` selects the
+# active FeatureExtractor -- see rf_pipeline/features/factory.py.
+kind: log_spectrogram
+normalize: true
+fixed_length_samples: 4096
+
+statistical:
+  max_moment_order: 4

@@ -1,0 +1,19 @@
+# Error-correction + reconstruction + Monte Carlo sweep settings
+# (Phases D5/D6/D8/D9). See puf_simulation/reconstruction/README.md and
+# puf_simulation/experiments/README.md.
+
+ecc:
+  # One of: repetition, bch, reed_solomon (bch/reed_solomon are placeholder
+  # interfaces -- see puf_simulation/helper_data/ecc/README.md).
+  name: repetition
+  repetition_factor: 5
+  secret_length_bits: 128
+
+monte_carlo:
+  trials_per_level: 200
+  noise_levels: [0.0, 0.01, 0.02, 0.05, 0.08, 0.12, 0.2]
+  base_seed: 1000
+
+# Residual post-ECC bit errors above this triggers a diagnostic warning
+# even on nominal success (checksum match).
+max_residual_errors_warn: 2

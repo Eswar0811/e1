@@ -1,0 +1,7 @@
+# Persistence settings.
+
+backend: sqlite
+path: fog/data/fog.db
+export_dir: fog/data/exports
+batch_size: 50
+retention_days: 30

@@ -1,0 +1,61 @@
+# Experiment 3 -- training configuration for the fresh node1/node2/node3
+# recapture (node2/node3 recaptured with better gain/antenna placement to
+# fix the low-SNR problem documented in experiment3/README.md).
+#
+# dataset_root points at experiment3/ itself: node1_dataset, node2_dataset,
+# node3_dataset (Phase F output layout) live directly under it, produced by
+# ehclap_rf_original/rf_preprocess.py from node{1,2,3}.iq /
+# node{1,2,3}_tx.csv in this same directory.
+
+dataset_root: experiment3
+class_names: [node1, node2, node3]
+num_classes: 3
+
+image_size: 128
+grayscale: true
+
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  seed: 42
+
+# Inverse-frequency weighted CrossEntropyLoss -- per-node packet counts are
+# uneven (242/175/230), so unweighted loss lets the majority class dominate.
+class_weighted_loss: true
+
+batch_size: 8
+epochs: 60
+learning_rate: 0.001
+weight_decay: 0.0001
+
+optimizer: adam
+
+scheduler:
+  name: reduce_on_plateau
+  mode: min
+  factor: 0.5
+  patience: 5
+  min_lr: 0.00001
+
+early_stopping:
+  patience: 15
+  min_delta: 0.0001
+  metric: val_loss
+
+model:
+  in_channels: 1
+  conv_channels: [32, 64, 128]
+  fc_hidden: 256
+  dropout: 0.5
+
+checkpoint_path: experiment3/results_exp3/checkpoints
+best_model_name: best_model.pt
+last_model_name: last_model.pt
+
+log_dir: experiment3/results_exp3/tensorboard
+report_dir: experiment3/results_exp3/reports
+
+num_workers: 0
+seed: 42
+device: auto

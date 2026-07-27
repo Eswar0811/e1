@@ -1,0 +1,14 @@
+# Time-frequency transform parameters (Phase F4).
+stft:
+  n_fft: 256
+  hop_length: 64
+  win_length: 256
+  window: hann
+
+spectrogram_mode: log
+
+mel:
+  enabled: false
+  n_mels: 64
+  fmin_hz: 0.0
+  fmax_hz: null

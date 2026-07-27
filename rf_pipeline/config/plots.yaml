@@ -1,0 +1,9 @@
+# Publication-quality figure defaults (Phase F9). Mirrors puf_simulation's
+# plots.yaml convention: >= 300 DPI, explicit format list.
+dpi: 300
+formats: [png]
+style: seaborn-v0_8-whitegrid
+palette: deep
+figure_width_in: 8.0
+figure_height_in: 5.0
+embedding_method: tsne

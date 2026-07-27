@@ -1,0 +1,127 @@
+# Experiment 4 -- Energy-Adaptive Authentication configuration.
+#
+# Authentication complexity (FULL/NORMAL/LIGHT) switches automatically with
+# harvested-energy (bus voltage) availability. Reuses fog/protocol's wire
+# format + fog/replay's replay protection and puf_simulation's real
+# enrollment/reconstruction engines -- never reimplemented. See
+# experiment4/README.md.
+
+thresholds:
+  low_threshold: 3.40   # below this: LIGHT
+  high_threshold: 4.20  # at/above this: FULL (between the two: NORMAL)
+
+# Enrollment-time SRAM-PUF provisioning (experiment4/crypto/puf.py). Always
+# via puf_simulation's real EnrollmentEngine/HelperDataGenerator/ReconstructionEngine.
+puf:
+  synthetic:
+    memory_size_bytes: 1024
+    seed: 4242
+  enrollment:
+    boot_count: 20
+    device_id: exp4-provisioning
+  ecc:
+    repetition_factor: 5
+    secret_length_bits: 128
+  crypto:
+    algorithm: hkdf-sha256
+    key_length_bits: 128
+    hkdf_info: ehclap-exp4-puf-key
+  provisioning_seed: 4242
+
+# FULL-mode ECDH-P256 session key derivation (experiment4/crypto/ecdh.py).
+ecdh:
+  session_key_info: ehclap-exp4-ecdh-session
+  session_key_length_bytes: 16
+
+# Simulated INA219 telemetry bands (authentication.energy_monitor.SimulatedEnergyMonitor,
+# reused unchanged) -- one per mode, so the automated 100-packets-per-mode run
+# can request telemetry that lands in a specific band.
+energy:
+  full:
+    nominal_voltage_v: 4.35
+    min_voltage_v: 4.20
+    load_current_a: 0.045
+    noise_v: 0.02
+    noise_a: 0.002
+  normal:
+    nominal_voltage_v: 3.80
+    min_voltage_v: 3.40
+    load_current_a: 0.030
+    noise_v: 0.02
+    noise_a: 0.0015
+  light:
+    nominal_voltage_v: 3.20
+    min_voltage_v: 2.80
+    load_current_a: 0.012
+    noise_v: 0.02
+    noise_a: 0.001
+
+# Synthetic RF channel (RSSI/SNR) + an injected-attacker channel used only to
+# compute false-acceptance/false-rejection rates in experiment4/analysis.py.
+channel:
+  rssi_min: -110.0
+  rssi_max: -50.0
+  snr_min: -2.0
+  snr_max: 14.0
+  packet_loss_probability: 0.0
+  forged_tag_probability: 0.05
+  replay_probability: 0.05
+
+# Per-mode authentication duration -> Energy_uJ = power_w * duration_s * 1e6.
+# Real measured values (not estimates): computed by
+# experiment4.crypto.experiment2_energy.load_mode_timing("experiment2/results")
+# from experiment2's actual per-primitive benchmark logs, summing each mode's
+# real per-operation means per its operations list -- see TimingConfig's
+# docstring for the exact per-primitive figures this was derived from.
+timing:
+  light_s: 0.00010092611853846153   # idle baseline (no crypto op)
+  normal_s: 0.00012192127690754854  # puf + ascon
+  full_s: 0.22354573018445603       # puf + ecdh + ascon (ECDH dominates)
+
+run:
+  packets_per_mode: 300
+  node_ids: [1, 2, 3]
+  seed: 20260723
+
+output:
+  csv_directory: experiment4/results
+  plot_directory: experiment4/results/plots
+  results_filename: experiment4_results.csv
+  summary_filename: experiment4_summary.csv
+
+plots:
+  dpi: 150
+  formats: [png]
+  figure_width_in: 8.0
+  figure_height_in: 5.0
+
+# 24h battery/solar-driven adaptive deployment simulation (`ehclap-exp4
+# simulate-24h`, experiment4/sim24h/). Distinct from the static
+# packets_per_mode run above: mode is decided moment-to-moment by real
+# battery voltage, not pre-selected.
+sim24h:
+  resolution_s: 60  # 1 packet/minute network-wide -> 24*60 = 1440 packets total (one of: 30, 60, 300)
+  attack_weights:
+    normal: 0.85
+    forgery: 0.05
+    replay: 0.05
+    tampering: 0.05
+  # Supercapacitor bounds bracket thresholds.low_threshold/high_threshold
+  # above so a real day's harvest/consumption cycle visits all three modes.
+  storage:
+    kind: supercapacitor
+    supercapacitor:
+      capacitance_f: 0.08
+      esr_ohm: 0.05
+      leakage_current_a: 5.0e-6
+      max_voltage_v: 4.35
+      min_voltage_v: 2.80
+      initial_voltage_v: 4.20
+  # Deterministic 6-band solar profile: `harvesting` is intentionally omitted
+  # here so Sim24hConfig's Python-level default (experiment4/sim24h/config.py's
+  # _default_harvesting(), breakpoints from experiment4/sim24h/harvest_profile.py)
+  # supplies the full (time_s, irradiance_w_m2) list -- a single source of
+  # truth instead of duplicating it into YAML. To use real logged irradiance
+  # instead, set harvesting.model to `measured` and harvesting.irradiance_csv_path
+  # here (see energy_simulation.harvesting.models.MeasuredHarvester).
+  output_root: experiment4/output/24h

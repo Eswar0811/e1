@@ -1,0 +1,9 @@
+Metric,Value
+Replay Attempts,105.0
+Replay Detected,105.0
+Replay Missed,0.0
+Detection Rate (%),100.0
+False Accept Rate (%),0.0
+False Reject Rate (%),0.0
+Avg Detection Latency (ms),0.09454091428571428
+Avg Detection Energy (uJ),14615.225986047619

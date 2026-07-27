@@ -1,0 +1,32 @@
+# Phase E1 -- solar energy harvesting model.
+# model: constant | sinusoidal | measured | user_profile
+model: sinusoidal
+
+# Solar panel physics (shared by every model).
+panel_area_m2: 0.005          # ~50 cm^2 small IoT panel
+panel_efficiency: 0.20        # 20% nominal conversion efficiency
+temperature_coefficient: -0.0035  # per degC above reference (negative = derates when hot)
+reference_temperature_c: 25.0
+cell_temperature_c: 45.0
+
+# Constant model.
+constant_irradiance_w_m2: 600.0
+
+# Sinusoidal day/night model.
+peak_irradiance_w_m2: 1000.0
+day_length_hours: 12.0
+sunrise_hour: 6.0
+
+# Measured / user-defined profiles.
+irradiance_csv_path: null       # e.g. energy_simulation/datasets/measured_irradiance.csv
+user_profile: []                # [[time_s, irradiance_w_m2], ...]
+
+cloud:
+  enabled: false
+  attenuation: 0.4              # fraction blocked at full cover
+  coverage: 0.5                 # mean cloud coverage 0..1
+
+weather_noise:
+  enabled: false
+  sigma: 0.1
+  floor: 0.0

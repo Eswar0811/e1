@@ -1,0 +1,60 @@
+# Experiment 1 -- SRAM-PUF Characterization configuration.
+#
+# Real cold-boot SRAM enrollment/reconstruction/characterization across
+# three ESP32/Heltec boards. Works today with no hardware attached
+# (simulation.enabled: true, reusing puf_simulation's synthetic SRAM
+# model); flip it off and set serial.ports once real boards are flashed
+# with firmware/experiment1_sender.ino -- no other file needs to change.
+
+boards: [node01, node02, node03]
+captures_per_board: 100
+bit_length: 4096
+majority_threshold: 0.5
+confidence_level: 0.95
+
+# Real hardware transport, used only when simulation.enabled is false.
+serial:
+  baudrate: 115200
+  timeout_s: 5.0
+  ports:
+    node01: null
+    node02: null
+    node03: null
+
+# Hardware-free stand-in (experiment1.capture.SimulatedSRAMSource), reusing
+# puf_simulation.synthetic.generator.SRAMGenerator -- the same physical
+# power-up bias/noise model, not a re-implementation.
+simulation:
+  enabled: true
+  seed: 42
+  random_flip_prob: 0.02
+
+# Passed straight through to puf_simulation.helper_data.ecc.create_ecc.
+# repetition is real; bch/reed_solomon are documented placeholders (see
+# puf_simulation/helper_data/ecc/bch.py, reed_solomon.py).
+ecc:
+  name: repetition
+  repetition_factor: 5
+  secret_length_bits: 128
+
+# Code-offset fuzzy-extractor reliable-bit selection
+# (experiment1.enrollment.HelperDataGenerator).
+helper_data:
+  reliability_mask_threshold: 0.90
+
+# Device key derived from the ECC-recovered secret
+# (experiment1.reconstruction.KeyDerivation).
+key_derivation:
+  algorithm: sha256
+  key_length_bits: 256
+
+output:
+  output_dir: experiment1/results
+  raw_dir: experiment1/raw
+  plots_dir: experiment1/results/plots
+
+plots:
+  dpi: 150
+  formats: [png]
+  figure_width_in: 8.0
+  figure_height_in: 5.0

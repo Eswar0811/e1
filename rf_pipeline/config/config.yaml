@@ -1,0 +1,31 @@
+# Top-level rf_pipeline configuration: app identity, seed, data paths, and
+# which IQ source feeds the pipeline. Every other *.yaml in this directory is
+# referenced by path below so the whole config tree can be relocated together.
+project_name: eh-clap-rf-pipeline
+seed: 42
+
+paths:
+  raw_dir: rf_pipeline/data/raw
+  processed_dir: rf_pipeline/data/processed
+  spectrogram_dir: rf_pipeline/data/spectrograms
+  models_dir: rf_pipeline/data/models
+  plots_dir: rf_pipeline/data/plots
+  reports_dir: rf_pipeline/data/reports
+  exports_dir: rf_pipeline/data/exports
+  db_path: rf_pipeline/data/rf_pipeline.db
+
+# source.type selects the active IQSource -- this is the ONLY thing that
+# changes when RTL-SDR hardware arrives (type: rtlsdr). See
+# rf_pipeline/io/factory.py and rf_pipeline/docs/architecture.md.
+source:
+  type: synthetic
+  params: {}
+
+dataset_config_path: rf_pipeline/config/dataset.yaml
+preprocessing_config_path: rf_pipeline/config/preprocessing.yaml
+synchronization_config_path: rf_pipeline/config/synchronization.yaml
+transforms_config_path: rf_pipeline/config/transforms.yaml
+features_config_path: rf_pipeline/config/features.yaml
+model_config_path: rf_pipeline/config/model.yaml
+training_config_path: rf_pipeline/config/training.yaml
+plots_config_path: rf_pipeline/config/plots.yaml

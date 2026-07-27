@@ -1,0 +1,31 @@
+# Authentication engine + replay protection settings.
+#
+# key_provider: simulated | firmware
+#   simulated -> keys come from `simulated_keys` below (HMAC keys as hex).
+#   firmware  -> keys come from `firmware_key_store_path` (same file format,
+#                populated by the real hardware key-exchange flow later).
+# Swapping providers requires editing only this file — fog.auth.KeyStore
+# reads whichever provider is configured with no code changes.
+
+key_provider: simulated
+default_auth_level: HMAC_SHA256
+hmac_digest_size: 16
+auth_timeout_s: 5.0
+max_timestamp_drift_s: 30.0
+
+simulated_keys:
+  1: "000102030405060708090a0b0c0d0e0f"
+  2: "101112131415161718191a1b1c1d1e1f"
+  3: "202122232425262728292a2b2c2d2e2f"
+  4: "303132333435363738393a3b3c3d3e3f"
+  5: "404142434445464748494a4b4c4d4e4f"
+
+firmware_key_store_path: null
+
+replay:
+  sliding_window_size: 64
+  nonce_cache_size: 4096
+  nonce_cache_ttl_s: 3600.0
+  sequence_cache_size: 4096
+  max_timestamp_drift_s: 30.0
+  expire_sweep_interval_s: 60.0

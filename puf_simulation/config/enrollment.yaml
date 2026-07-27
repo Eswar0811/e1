@@ -1,0 +1,17 @@
+# Enrollment workflow (Phase D2/D3). See puf_simulation/enrollment/README.md.
+
+# One of: 5, 10, 20, 50, 100 (any int >= 3 is accepted).
+boot_count: 20
+
+device_id: sim-device-0001
+
+# Confidence-score cutoffs used to classify each cell after majority voting.
+reliability_thresholds:
+  highly_reliable: 0.98
+  reliable: 0.90
+  weak: 0.75
+  discard_below: 0.60
+
+# Cells with reliability_score >= this value are kept in the reliability
+# mask handed to helper-data generation.
+reliability_mask_threshold: 0.90

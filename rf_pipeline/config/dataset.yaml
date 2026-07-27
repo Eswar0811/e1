@@ -1,0 +1,31 @@
+# Synthetic multi-device IQ dataset (Phase F1/F11 stand-in for public/RTL-SDR
+# recordings). Swap `source.type` in config.yaml to `file`/`directory`/`sigmf`
+# to point the same pipeline at real recordings instead -- nothing below
+# preprocessing changes.
+dataset_name: synthetic-v1
+dataset_version: 1.0.0
+
+synthetic:
+  num_devices: 8
+  bursts_per_device: 120
+  sample_rate_hz: 2000000.0
+  center_freq_hz: 433000000.0
+  symbol_rate_hz: 62500.0
+  burst_symbols: 64
+  modulation: gfsk
+  snr_db_range: [5.0, 25.0]
+  burst_spacing_symbols: 32
+  impairments:
+    iq_amplitude_imbalance_db: [0.1, 3.0]
+    iq_phase_imbalance_deg: [0.5, 8.0]
+    dc_offset_i: [-0.05, 0.05]
+    dc_offset_q: [-0.05, 0.05]
+    cfo_ppm: [-20.0, 20.0]
+    phase_noise_std_rad: [0.001, 0.02]
+    pa_nonlinearity_gain: [0.0, 0.15]
+
+split:
+  train_fraction: 0.70
+  val_fraction: 0.15
+  test_fraction: 0.15
+  split_seed: 42

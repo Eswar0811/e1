@@ -1,0 +1,44 @@
+# Configurable signal-preprocessing chain (Phase F2). `chain` is the ordered
+# list of stage names actually applied; each stage below can still be toggled
+# independently via its own `enabled` flag without editing `chain`.
+chain:
+  - dc_offset
+  - iq_imbalance
+  - frequency_correction
+  - bandpass_filter
+  - normalization
+
+dc_offset:
+  enabled: true
+
+frequency_correction:
+  enabled: true
+  max_search_ppm: 50.0
+  fft_size: 4096
+
+normalization:
+  enabled: true
+  method: unit_energy
+
+iq_imbalance:
+  enabled: false
+
+windowing:
+  enabled: false
+  window: hann
+
+bandpass_filter:
+  enabled: false
+  low_hz: 10000.0
+  high_hz: 900000.0
+  order: 4
+
+noise_estimation:
+  enabled: true
+  method: median_psd
+
+agc:
+  enabled: false
+  target_rms: 1.0
+  attack: 0.2
+  release: 0.05

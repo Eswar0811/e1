@@ -1,0 +1,49 @@
+# Experiment 1 -- real-hardware run, ingesting the bench-captured
+# node1_boot.csv / node2_boot.csv / node3_boot.csv serial console dumps
+# (experiment1.boot_log_ingest) instead of puf_simulation's synthetic model.
+#
+# Same as configs/experiment1_real.yaml, but writes results to the
+# top-level exp1_results/ folder (matching the exp2_results/ convention)
+# instead of experiment1/results_exp1/.
+
+boards: [node01, node02, node03]
+captures_per_board: 100
+bit_length: 4096
+majority_threshold: 0.5
+confidence_level: 0.95
+
+serial:
+  baudrate: 115200
+  timeout_s: 5.0
+  ports:
+    node01: null
+    node02: null
+    node03: null
+
+simulation:
+  enabled: false
+  seed: 42
+  random_flip_prob: 0.02
+
+ecc:
+  name: repetition
+  repetition_factor: 5
+  secret_length_bits: 128
+
+helper_data:
+  reliability_mask_threshold: 0.90
+
+key_derivation:
+  algorithm: sha256
+  key_length_bits: 256
+
+output:
+  output_dir: exp1_results
+  raw_dir: exp1_results/raw
+  plots_dir: exp1_results/plots
+
+plots:
+  dpi: 150
+  formats: [png]
+  figure_width_in: 8.0
+  figure_height_in: 5.0

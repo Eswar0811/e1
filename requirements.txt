@@ -1,0 +1,29 @@
+numpy
+pandas
+matplotlib
+scipy
+pyserial
+pydantic>=2
+rich
+typer
+streamlit
+pyyaml
+openpyxl
+h5py
+pytest
+pytest-cov
+ruff
+black
+
+# rf_pipeline (Phase F) CNN training/inference -- optional, pip install -e ".[rf]"
+torch
+torchvision
+scikit-learn
+
+# experiment3 -- Phase G RF fingerprint CNN training/evaluation
+tensorboard
+
+# experiment2 -- per-primitive energy benchmarking (optional real-crypto
+# backends for ASCONBenchmark/ECDHBenchmark; simulation mode needs neither)
+ascon
+cryptography

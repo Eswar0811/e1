@@ -1,0 +1,28 @@
+# Synthetic traffic generator settings (fog.simulator).
+# Only consulted when config.yaml's source.type == simulation or replay.
+
+seed: 1234
+num_nodes: 5
+node_id_start: 1
+packet_rate_hz: 2.0        # aggregate packets/sec across all simulated nodes
+duration_s: 60.0           # null = run forever
+jitter_ms: 50.0
+
+payload_size_min: 8
+payload_size_max: 64
+
+rssi_min: -120.0
+rssi_max: -40.0
+snr_min: -5.0
+snr_max: 12.0
+
+# Fraction of packets that are deliberately malicious/malformed, and how
+# that fraction is split across attack types (ratios need not sum to 1;
+# they are normalized at generation time).
+attack_probability: 0.10
+replay_attack_ratio: 0.4
+bad_crc_ratio: 0.2
+bad_key_ratio: 0.2
+stale_timestamp_ratio: 0.2
+
+heartbeat_every_n: 20

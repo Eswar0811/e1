@@ -1,0 +1,18 @@
+# Top-level puf_simulation configuration.
+#
+# Points at the other five YAML files. When real ESP32 SRAM captures
+# replace the synthetic generator, none of these paths or fields change --
+# only puf_simulation/synthetic/generator.py's data *source* does. See
+# puf_simulation/docs/architecture.md.
+
+project_name: eh-clap-puf-sim
+seed: 42
+
+output_dir: puf_simulation/datasets
+reports_dir: puf_simulation/reports
+
+synthetic_config_path: puf_simulation/config/synthetic.yaml
+enrollment_config_path: puf_simulation/config/enrollment.yaml
+reconstruction_config_path: puf_simulation/config/reconstruction.yaml
+crypto_config_path: puf_simulation/config/crypto.yaml
+plots_config_path: puf_simulation/config/plots.yaml

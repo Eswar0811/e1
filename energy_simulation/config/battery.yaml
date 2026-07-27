@@ -1,0 +1,20 @@
+# Phase E2 -- energy storage model.
+# kind: supercapacitor | battery  (higher layers are agnostic to which)
+kind: supercapacitor
+
+supercapacitor:
+  capacitance_f: 1.0
+  esr_ohm: 0.05
+  leakage_current_a: 5.0e-6
+  max_voltage_v: 2.7
+  min_voltage_v: 0.5          # brown-out cutoff
+  initial_voltage_v: 2.0
+
+battery:
+  capacity_mah: 100.0
+  nominal_voltage_v: 3.7
+  charge_efficiency: 0.92
+  discharge_efficiency: 0.95
+  self_discharge_per_day: 0.02
+  cutoff_voltage_v: 3.0
+  initial_soc: 0.6

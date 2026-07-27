@@ -1,0 +1,18 @@
+# Structured logging sinks.
+
+level: INFO
+
+console_enabled: true
+console_json: false
+
+file_enabled: true
+file_path: fog/data/logs/fog.log
+
+json_enabled: true
+json_path: fog/data/logs/fog.jsonl
+
+csv_enabled: true
+csv_path: fog/data/logs/fog.csv
+
+max_bytes: 5000000
+backup_count: 5

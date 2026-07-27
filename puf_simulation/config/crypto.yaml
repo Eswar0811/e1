@@ -1,0 +1,10 @@
+# Device key derivation (Phase D7). See puf_simulation/crypto/README.md.
+
+# One of: hkdf-sha256, sha256
+algorithm: hkdf-sha256
+
+# One of: 128, 192, 256
+key_length_bits: 256
+
+# HKDF "info" context string (binds derived keys to this protocol/purpose).
+hkdf_info: eh-clap-v3-device-key

@@ -1,0 +1,9 @@
+# CNN architecture (Phase F6). `architecture` selects baseline_cnn /
+# lightweight_cnn / resnet18 -- see rf_pipeline/models/factory.py.
+# num_classes should match dataset.synthetic.num_devices (or the number of
+# distinct device labels in a real dataset).
+architecture: lightweight_cnn
+input_channels: 1
+num_classes: 8
+dropout: 0.3
+pretrained_backbone: false

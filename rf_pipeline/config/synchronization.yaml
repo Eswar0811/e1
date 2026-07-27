@@ -1,0 +1,18 @@
+# Burst synchronization (Phase F3): energy detection finds candidate bursts,
+# optional preamble correlation refines the start index, burst_extraction
+# trims/pads to the final windows handed to the transform stage.
+energy_detection:
+  enabled: true
+  window_samples: 128
+  threshold_db_above_noise: 6.0
+
+preamble_detection:
+  enabled: false
+  preamble_symbols: 8
+  correlation_threshold: 0.6
+
+burst_extraction:
+  pre_padding_samples: 32
+  post_padding_samples: 32
+  min_burst_samples: 64
+  max_burst_samples: 65536

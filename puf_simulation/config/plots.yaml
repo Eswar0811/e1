@@ -1,0 +1,8 @@
+# Visualization output settings (Phase D11). See puf_simulation/visualization/README.md.
+
+dpi: 300
+formats: [png]  # any of: png, svg, pdf
+style: seaborn-v0_8-whitegrid
+palette: deep
+figure_width_in: 8.0
+figure_height_in: 5.0

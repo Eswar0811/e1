@@ -1,0 +1,2 @@
+Attack Type,Packets,Detection Rate (%),False Accept Rate (%),False Reject Rate (%),Mean Detection Latency (ms),Mean Detection Energy (uJ)
+Tampering,430,93.02325581395348,6.976744186046512,0.0,0.11948526250000001,50254.52560381

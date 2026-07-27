@@ -1,0 +1,21 @@
+# Training loop parameters (Phase F6).
+epochs: 30
+batch_size: 32
+learning_rate: 0.001
+weight_decay: 0.0001
+optimizer: adamw
+num_workers: 0
+device: auto
+checkpoint_every_epochs: 1
+seed: 42
+
+lr_scheduler:
+  name: plateau
+  step_size: 10
+  gamma: 0.5
+  patience: 4
+
+early_stopping:
+  enabled: true
+  patience: 8
+  min_delta: 0.0001

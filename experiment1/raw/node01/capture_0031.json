@@ -1,0 +1,11 @@
+{
+  "board": "node01",
+  "device_id": "SIM00000231",
+  "capture_index": 31,
+  "bit_length": 4096,
+  "firmware_version": "sim-0.1.0",
+  "git_hash": "simulated",
+  "source": "simulated",
+  "crc32_ok": true,
+  "timestamp": "2026-07-22T15:03:24.990348+00:00"
+}

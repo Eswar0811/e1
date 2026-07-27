@@ -1,0 +1,12 @@
+# energy_simulation top-level configuration (Phase E).
+# Points at the five specialized config files; every tunable parameter lives
+# in one of them -- nothing in the codebase is hardcoded.
+project_name: eh-clap-energy-sim
+seed: 42
+output_dir: energy_simulation/datasets
+reports_dir: energy_simulation/reports
+harvesting_config_path: energy_simulation/config/harvesting.yaml
+battery_config_path: energy_simulation/config/battery.yaml
+authentication_config_path: energy_simulation/config/authentication.yaml
+simulation_config_path: energy_simulation/config/simulation.yaml
+plots_config_path: energy_simulation/config/plots.yaml

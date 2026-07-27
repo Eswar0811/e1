@@ -1,0 +1,27 @@
+{
+  "node": 1,
+  "threshold_mad": 8.0,
+  "min_gap_ms": 120.0,
+  "block_size": 4096,
+  "capture_duration_s": 250.937344,
+  "expected_packets_from_tx_log": 179,
+  "detected_bursts": 242,
+  "detection_ratio": 1.3519553072625698,
+  "median_tx_log_interval_ms": 1125.0,
+  "possible_split_pairs_(gap<0.5x_median_interval)": 49,
+  "raw_span_ms": {
+    "mean": 209.09910743801652,
+    "median": 96.256,
+    "p95": 187.5967999999998
+  },
+  "snr_db": {
+    "mean": 33.34445927248584,
+    "median": 40.670692610533045,
+    "min": -0.051572084789672755
+  },
+  "cfo_khz": {
+    "mean": 0.15132683367768596,
+    "std": 2.349224202244282
+  },
+  "noise_floor_power": 5.950235208729282e-05
+}

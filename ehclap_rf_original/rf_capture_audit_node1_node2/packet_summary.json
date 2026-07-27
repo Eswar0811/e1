@@ -1,0 +1,228 @@
+{
+  "1": {
+    "node": 1,
+    "detector_settings": {
+      "threshold_mad": 8.0,
+      "min_gap_ms": 650.0,
+      "block_size": 4096
+    },
+    "num_detected_packets": 179,
+    "num_expected_from_tx_log": 179,
+    "detection_ratio": 1.0,
+    "noise_floor_power": 5.950235208729282e-05,
+    "snr_db": {
+      "mean": 38.893260186475146,
+      "median": 40.77827910626485,
+      "min": -0.00557408773548119,
+      "max": 40.920244565894194,
+      "std": 8.391796762895831
+    },
+    "duration_ms": {
+      "mean": 381.5458324022346,
+      "median": 96.256,
+      "std": 2338.0872359036834
+    },
+    "rms_power": {
+      "mean": 0.8002587550781831,
+      "median": 0.8436863486688135,
+      "std": 0.17347563596906776
+    },
+    "bandwidth_hz": {
+      "mean": 299919.2562849162,
+      "median": 228515.625,
+      "std": 361246.4618195296
+    },
+    "papr_db": {
+      "mean": 4.976066978434292
+    },
+    "cfo_hz": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "carrier_drift_hz": {
+      "mean": -10354.835893854748,
+      "std": 24669.992139835693
+    },
+    "freq_stability_hz": {
+      "mean": 408349.7999301676
+    },
+    "amp_stability_cv": {
+      "mean": 0.9745774006044399
+    },
+    "spectral_leakage_ratio": {
+      "mean": 0.009998820014506079
+    },
+    "num_outliers_gt_3sigma": 8,
+    "outliers": [
+      {
+        "packet_id": 45,
+        "z_duration": 0.42806536566670483,
+        "z_power": -4.568652667184869,
+        "z_bandwidth": 4.619645920708818
+      },
+      {
+        "packet_id": 61,
+        "z_duration": 1.3136302702626317,
+        "z_power": -4.565042322757533,
+        "z_bandwidth": 4.625052548057257
+      },
+      {
+        "packet_id": 66,
+        "z_duration": 0.3553632023813814,
+        "z_power": -4.568453273693211,
+        "z_bandwidth": 4.619645920708818
+      },
+      {
+        "packet_id": 90,
+        "z_duration": 0.9842807112833355,
+        "z_power": -4.568038853933807,
+        "z_bandwidth": 4.61423929336038
+      },
+      {
+        "packet_id": 143,
+        "z_duration": 2.284160353637792,
+        "z_power": -4.568132720990409,
+        "z_bandwidth": 4.61423929336038
+      },
+      {
+        "packet_id": 148,
+        "z_duration": 0.3588669210939271,
+        "z_power": -4.568645256063717,
+        "z_bandwidth": 4.619645920708818
+      },
+      {
+        "packet_id": 154,
+        "z_duration": 12.87064644359464,
+        "z_power": -4.568541640678259,
+        "z_bandwidth": 4.619645920708818
+      },
+      {
+        "packet_id": 176,
+        "z_duration": 1.3215136373658594,
+        "z_power": -4.568258944992313,
+        "z_bandwidth": 4.619645920708818
+      }
+    ],
+    "representative_packet_id": 167,
+    "worst_packet_id": 45
+  },
+  "2": {
+    "node": 2,
+    "detector_settings": {
+      "threshold_mad": 6.0,
+      "min_gap_ms": 120.0,
+      "block_size": 4096
+    },
+    "num_detected_packets": 166,
+    "num_expected_from_tx_log": 165,
+    "detection_ratio": 1.006060606060606,
+    "noise_floor_power": 5.9081841754959896e-05,
+    "snr_db": {
+      "mean": 0.06535500242403691,
+      "median": 0.045956966841463075,
+      "min": -0.0247103161712698,
+      "max": 0.7660490121335781,
+      "std": 0.08258280333243963
+    },
+    "duration_ms": {
+      "mean": 450.8560963855421,
+      "median": 59.392,
+      "std": 1114.160946112588
+    },
+    "rms_power": {
+      "mean": 0.007744880080850907,
+      "median": 0.007727248179765592,
+      "std": 7.537507165427837e-05
+    },
+    "bandwidth_hz": {
+      "mean": 1968255.8358433736,
+      "median": 1968750.0,
+      "std": 1316.0891805449512
+    },
+    "papr_db": {
+      "mean": 11.41974170194123
+    },
+    "cfo_hz": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "carrier_drift_hz": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "freq_stability_hz": {
+      "mean": 572038.4352409638
+    },
+    "amp_stability_cv": {
+      "mean": 0.4296962814517768
+    },
+    "spectral_leakage_ratio": {
+      "mean": 0.010030914142907384
+    },
+    "num_outliers_gt_3sigma": 10,
+    "outliers": [
+      {
+        "packet_id": 1,
+        "z_duration": 1.2294596291441324,
+        "z_power": 8.627378931779397,
+        "z_bandwidth": -4.0766316771573115
+      },
+      {
+        "packet_id": 3,
+        "z_duration": 0.32141128699934784,
+        "z_power": 3.145515063285966,
+        "z_bandwidth": -1.1085577367708819
+      },
+      {
+        "packet_id": 6,
+        "z_duration": 1.4573907919497056,
+        "z_power": 4.292683119850215,
+        "z_bandwidth": -1.1085577367708819
+      },
+      {
+        "packet_id": 7,
+        "z_duration": 4.166830582074022,
+        "z_power": 3.369365046631754,
+        "z_bandwidth": -1.1085577367708819
+      },
+      {
+        "packet_id": 9,
+        "z_duration": 7.049056898841273,
+        "z_power": 1.6622288884382717,
+        "z_bandwidth": 0.3754792334223327
+      },
+      {
+        "packet_id": 19,
+        "z_duration": 2.0125134626536023,
+        "z_power": 3.0946678132467196,
+        "z_bandwidth": 0.3754792334223327
+      },
+      {
+        "packet_id": 33,
+        "z_duration": 3.8764021649507905,
+        "z_power": 0.9828204405950619,
+        "z_bandwidth": 0.3754792334223327
+      },
+      {
+        "packet_id": 125,
+        "z_duration": 3.922356028419657,
+        "z_power": 0.8081369523107127,
+        "z_bandwidth": 1.8595162036155473
+      },
+      {
+        "packet_id": 126,
+        "z_duration": 3.3304702669406683,
+        "z_power": 0.1645901957200896,
+        "z_bandwidth": 1.8595162036155473
+      },
+      {
+        "packet_id": 148,
+        "z_duration": 4.240356763624207,
+        "z_power": 0.5892108992736418,
+        "z_bandwidth": 0.3754792334223327
+      }
+    ],
+    "representative_packet_id": 38,
+    "worst_packet_id": 154
+  }
+}

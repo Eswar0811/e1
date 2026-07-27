@@ -1,0 +1,90 @@
+# Phase H10 -- live RF-aware authentication fusion-layer configuration.
+#
+# This is separate from fog/config/authentication.yaml (Phase B protocol-level
+# HMAC auth + replay cache sizing, untouched by this file). This config only
+# tunes the NEW fusion layer that combines that protocol result with the RF
+# fingerprint CNN's confidence (Cphi) and live energy context.
+
+# high_security | normal | low_energy | adaptive
+# adaptive picks low_energy/normal per-packet from the live voltage reading
+# against energy.energy_threshold below (high_security is opt-in only, since
+# it is a deliberately elevated bar rather than an energy-driven one).
+authentication_mode: adaptive
+
+# Phase H5 -- per-mode Cphi acceptance bar.
+confidence_threshold:
+  high_security: 0.98
+  normal: 0.95
+  low_energy: 0.90
+
+# Trained CNN checkpoint (Phase G / experiment3 format: model_state_dict +
+# class_to_idx + config). device: auto | cpu | cuda | mps.
+model:
+  model_path: experiment3/runs/checkpoints/best_model.pt
+  device: auto
+  keep_spectrograms: false
+  scratch_dir: authentication/data/spectrograms
+
+# RF IQ capture. source_type: synthetic works today with no hardware
+# (rf_pipeline.io.synthetic_source.SyntheticIQSource); flip to rtlsdr once
+# rf_pipeline/io/rtlsdr_source.py grows a real implementation.
+rf_capture:
+  source_type: synthetic
+  rtl_sdr_sample_rate: 2000000.0
+  capture_duration: 0.12
+  gain: null
+  center_freq_hz: 433000000.0
+  device_index: 0
+  params: {}
+
+# Passed straight through to ehclap_rf_original.rf_preprocess.detect_bursts
+# (the exact function that produced experiment3's training spectrograms).
+burst_detection:
+  block_size: 4096
+  threshold_mad: 8.0
+  min_gap_ms: 120.0
+  pad_ms: 30.0
+  window_ms: 120.0
+
+# Passed straight through to ehclap_rf_original.rf_preprocess.stft_image.
+spectrogram:
+  nperseg: 1024
+  noverlap: 768
+  crop_width: 128
+  crop_height: 128
+  use_adjacent_ratio: true
+
+# Live energy context (voltage/current/power). monitor_type: simulated works
+# today with no INA219 hardware attached; flip to ina219 once
+# authentication/energy_monitor.py's INA219EnergyMonitor is implemented.
+energy:
+  monitor_type: simulated
+  energy_threshold: 3.3
+  nominal_voltage_v: 3.7
+  min_voltage_v: 3.0
+  load_current_a: 0.03
+  i2c_bus: 1
+  i2c_address: 0x40
+
+# Phase H8 -- coarse packet-id/timestamp dedup at the fusion layer, on top of
+# (not instead of) fog.replay.protection.ReplayProtector.
+replay:
+  timeout_s: 30.0
+  max_entries: 100000
+
+# LoRa protocol node_id -> RF-fingerprint class name (experiment3's class_names).
+node_mapping:
+  node_id_to_rf_class:
+    1: node1
+    2: node2
+    3: node3
+
+# Skip RF capture/CNN inference for packets that already failed protocol
+# authentication -- there is nothing left to accept.
+always_run_rf_capture: false
+
+# Require the CNN's predicted class to match the claimed node_id's mapped
+# class, not just clear the confidence bar.
+require_rf_match: true
+
+decisions_csv_path: authentication/data/decisions.csv

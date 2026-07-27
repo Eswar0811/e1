@@ -1,0 +1,46 @@
+# Phases E5 (adaptive authentication) + E6 (Lyapunov optimizer).
+
+# Per-tier energy cost and cryptographic strength. energy_j is calibratable
+# against measured ASCON+PUF energy once hardware is available.
+levels:
+  critical:
+    energy_j: 1.2e-3
+    ascon_rounds: 12
+    security_weight: 1.0
+  high:
+    energy_j: 8.0e-4
+    ascon_rounds: 10
+    security_weight: 0.8
+  normal:
+    energy_j: 5.0e-4
+    ascon_rounds: 8
+    security_weight: 0.6
+  low:
+    energy_j: 3.0e-4
+    ascon_rounds: 6
+    security_weight: 0.4
+  minimal:
+    energy_j: 1.5e-4
+    ascon_rounds: 4
+    security_weight: 0.2
+
+# Phase E5 -- state-of-charge thresholds selecting the default tier.
+policy:
+  critical_soc: 0.80
+  high_soc: 0.60
+  normal_soc: 0.40
+  low_soc: 0.20
+  postpone_soc: 0.10
+  harvest_boost_w: 0.02
+  priority_floor:
+    high: normal
+    normal: low
+    low: minimal
+
+# Phase E6 -- drift-plus-penalty control.
+optimizer:
+  strategy: lyapunov          # lyapunov | greedy | threshold
+  v_parameter: 50.0
+  energy_target_soc: 0.5
+  queue_weight: 1.0
+  threshold_transmit_soc: 0.15

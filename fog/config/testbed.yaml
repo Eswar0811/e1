@@ -1,0 +1,53 @@
+# Phase C software testbed settings (fog.testbed).
+#
+# This drives the multi-node network emulator: virtual nodes, the packet-kind
+# mix, the channel impairment model, the energy model, and default report
+# formats. Scenario commands (`fog testbed run --scenario ...`) start from
+# this file and layer scenario-specific overrides on top (see
+# fog/testbed/scenarios.py for exactly what each scenario changes).
+
+seed: 4242
+node_count: 5
+node_id_start: 1
+packet_rate_hz: 1.0        # average packets/sec per node
+# Safety cap on the discrete-event queue. Every event replays the real
+# HMAC-verify + parse + replay-check pipeline in pure Python, so this is
+# tuned to keep an interactive run inside roughly a minute; raise it (or
+# pass `--max-events`) for large sweeps you're willing to let run longer.
+max_events: 200000
+
+channel:
+  loss_probability: 0.02
+  delay_ms_min: 5.0
+  delay_ms_max: 80.0
+  jitter_ms: 15.0
+  corruption_probability: 0.01
+  duplicate_probability: 0.01
+  out_of_order_probability: 0.03
+  noise_floor_db: -110.0
+
+packet_mix:
+  normal: 0.80
+  corrupted: 0.03
+  tampered: 0.03
+  replay: 0.03
+  delayed: 0.02
+  duplicate: 0.02
+  oversized: 0.02
+  empty: 0.02
+  random: 0.015
+  malformed: 0.015
+
+energy:
+  energy_start_min: 40.0
+  energy_start_max: 100.0
+  tx_cost: 3.0
+  # Averages to roughly tx_cost (sustainable by default); low_energy
+  # scenario deliberately unbalances this via its own config override.
+  harvest_rate_min: 1.0
+  harvest_rate_max: 5.0
+  low_energy_threshold: 15.0
+
+report_formats: [csv, markdown, excel, latex, png, pdf]
+output_dir: fog/data/testbed_runs
+db_path: fog/data/testbed.db

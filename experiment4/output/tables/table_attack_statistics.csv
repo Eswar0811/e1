@@ -1,0 +1,4 @@
+Attack Type,Packets,Detection %,False Accept %,False Reject %
+Replay,132,100.0,0.0,0.0
+Forgery,125,60.0,40.0,0.0
+Tampering,257,80.54474708171206,19.455252918287936,0.0

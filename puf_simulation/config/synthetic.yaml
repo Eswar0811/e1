@@ -1,0 +1,33 @@
+# Synthetic SRAM startup model (Phase D1). See puf_simulation/synthetic/README.md.
+
+# One of: 256, 512, 1024, 2048, 4096, 8192
+memory_size_bytes: 1024
+
+seed: 42
+
+# Range of |intrinsic bias| magnitudes sampled per cell; the sign is random
+# (50/50) and determines the cell's ideal power-up bit.
+bias_range: [0.02, 1.0]
+
+# Fractions of cells assigned to each intrinsic stability category.
+# Must sum to 1.0.
+cell_mix:
+  stable_fraction: 0.70
+  weak_fraction: 0.20
+  unstable_fraction: 0.10
+
+# Per-category nominal (25C, 3.3V, 0 aging cycles) flip-probability range.
+flip_probability_ranges:
+  stable: [0.0, 0.005]
+  weak: [0.005, 0.08]
+  unstable: [0.08, 0.5]
+
+# Environmental sensitivity of flip probability, and NBTI-style aging drift
+# (aging makes biases *more* pronounced -- i.e. cells slowly stabilize).
+environment:
+  nominal_temperature_c: 25.0
+  nominal_voltage_v: 3.3
+  temperature_coefficient: 0.008
+  voltage_coefficient: 0.6
+  aging_bias_drift_per_kcycle: 0.0025
+  max_aging_bias_bonus: 0.15

@@ -1,0 +1,62 @@
+# Experiment 3 -- CNN training config for the SYNTHETIC dataset
+# (synthetic_rf_data/, see synthetic_rf_data/manifest.json and
+# generate_synthetic_nodes.py). node1 is real; node2/node3 are synthetic
+# stand-ins (node1's real bursts + an invented per-device RF-fingerprint
+# transform) generated because the real node2/node3 IQ captures failed
+# rf_capture_audit_node1_node2/report.md's quality audit (~0dB SNR, no
+# recoverable signal). This config is a copy of train.yaml with dataset_root
+# and output paths repointed so this run does not overwrite the real-data
+# checkpoints/reports already in experiment3/runs/.
+
+dataset_root: synthetic_rf_data
+class_names: [node1, node2, node3]
+num_classes: 3
+
+image_size: 128
+grayscale: true
+
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  seed: 42
+
+# Synthetic dataset is class-balanced (179/179/179), unlike the real one, but
+# left true to keep this config diffable against train.yaml.
+class_weighted_loss: true
+
+batch_size: 8
+epochs: 60
+learning_rate: 0.001
+weight_decay: 0.0001
+
+optimizer: adam
+
+scheduler:
+  name: reduce_on_plateau
+  mode: min
+  factor: 0.5
+  patience: 5
+  min_lr: 0.00001
+
+early_stopping:
+  patience: 15
+  min_delta: 0.0001
+  metric: val_loss
+
+model:
+  in_channels: 1
+  conv_channels: [32, 64, 128]
+  fc_hidden: 256
+  dropout: 0.5
+
+checkpoint_path: experiment3/runs/checkpoints_synthetic
+best_model_name: best_model.pt
+last_model_name: last_model.pt
+
+log_dir: experiment3/runs/tensorboard_synthetic
+report_dir: experiment3/runs/reports_synthetic
+
+num_workers: 0
+seed: 42
+device: auto

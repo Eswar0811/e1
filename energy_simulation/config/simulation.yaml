@@ -1,0 +1,45 @@
+# Phases E3 (consumption), E4 (state machine), E7 (engine).
+
+# Phase E3 -- per-operation energy accounting (calibratable to INA219 data).
+operations:
+  mcu_active_w: 0.033
+  mcu_sleep_w: 1.5e-5
+  idle_w: 0.008
+  lora_tx_j: 0.045
+  lora_rx_j: 0.012
+  sram_puf_j: 2.0e-4
+  sensor_sample_j: 5.0e-5
+  sense_duration_s: 0.05
+  authenticate_includes_puf: true
+
+# Phase E4 -- node lifecycle timing / duty cycle.
+node:
+  sense_interval_s: 60.0
+  min_sleep_s: 1.0
+  max_sleep_s: 600.0
+  boot_energy_j: 1.0e-3
+  brownout_soc: 0.02
+  recover_soc: 0.15
+
+# Packet generation feeding the scheduler.
+traffic:
+  packets_per_sense: 1.0
+  priority_mix:
+    high: 0.2
+    normal: 0.5
+    low: 0.3
+  burst_probability: 0.0
+  burst_size: 5
+
+# Phase E8 -- energy-denial attack.
+energy_denial:
+  enabled: false
+  start_s: 0.0
+  duration_s: 3600.0
+  forced_rx_per_s: 2.0
+
+# Phase E7 -- engine.
+num_nodes: 1
+duration_s: 86400.0   # 24 h
+timestep_s: 1.0
+seed: 42

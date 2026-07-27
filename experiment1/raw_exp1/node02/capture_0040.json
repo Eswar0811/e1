@@ -1,0 +1,11 @@
+{
+  "board": "node02",
+  "device_id": "90113A04A7AC",
+  "capture_index": 40,
+  "bit_length": 4096,
+  "firmware_version": "1.0.0",
+  "git_hash": "unknown",
+  "source": "serial-log-replay",
+  "crc32_ok": true,
+  "timestamp": "36"
+}

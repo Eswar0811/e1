@@ -1,0 +1,141 @@
+[project]
+name = "eh-clap-fog"
+version = "0.1.0"
+description = "EH-CLAP v3 laptop fog-node software, hardware-free simulation testbed, SRAM PUF simulation, and RTL-SDR RF fingerprinting framework"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scipy",
+    "seaborn",
+    "pyserial",
+    "pydantic>=2",
+    "rich",
+    "typer",
+    "streamlit",
+    "pyyaml",
+    "openpyxl",
+    "h5py",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "black", "mypy"]
+docs = ["sphinx", "sphinx-rtd-theme"]
+# rf_pipeline (Phase F) CNN training/inference -- kept optional since the rest
+# of rf_pipeline (io/preprocessing/synchronization/transforms/features/datasets)
+# works without them. `opencv-python` and `torchaudio` from the phase spec are
+# intentionally omitted: matplotlib covers every image-export need and scipy
+# covers STFT, so neither pulls its weight as a hard dependency here.
+rf = ["torch", "torchvision", "scikit-learn"]
+# experiment3 (Phase G) CNN training/evaluation on real Phase F spectrograms.
+experiment3 = ["torch", "torchvision", "scikit-learn", "tensorboard"]
+# authentication/receiver (Phase H) -- live RF-aware authentication fusion
+# layer; same CNN-inference dependencies as experiment3, whose checkpoint
+# format and infer/confidence code it calls directly.
+authentication = ["torch", "torchvision", "scikit-learn"]
+# experiment2 -- per-primitive energy benchmarking. Optional: ASCONBenchmark
+# and ECDHBenchmark call these well-vetted third-party implementations
+# directly (never reimplementing the cryptography themselves) and fall back
+# to a documented NotImplementedError stub if either isn't installed.
+experiment2 = ["ascon", "cryptography"]
+# experiment5 -- anchor stability vs supply voltage. Reuses experiment1's
+# (dependency-free) SRAM-PUF engines directly and experiment3's RF CNN,
+# so it shares experiment3's torch/torchvision dependency.
+experiment5 = ["torch", "torchvision", "scikit-learn"]
+# experiment4 -- energy-adaptive authentication. ECDH-P256 via `cryptography`
+# (never reimplemented, same policy as experiment2's extra above); ASCON-128
+# is a from-scratch pure-Python port validated against the real ascon-c
+# LWC KAT vectors (experiment4/tests/test_ascon.py), since no Python ASCON
+# package is otherwise a dependency here; PUF reuses puf_simulation directly.
+experiment4 = ["cryptography"]
+
+[project.scripts]
+fog = "fog.app.cli:app"
+pufsim = "puf_simulation.app.cli:app"
+energysim = "energy_simulation.app.cli:app"
+rfpipe = "rf_pipeline.app.cli:app"
+ehclap-auth = "receiver.cli:app"
+ehclap-energy = "experiment2.cli:app"
+ehclap-puf = "experiment1.cli:app"
+ehclap-exp5 = "experiment5.cli:app"
+ehclap-exp4 = "experiment4.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = [
+    "fog*",
+    "puf_simulation*",
+    "energy_simulation*",
+    "rf_pipeline*",
+    "experiment3*",
+    "experiment2*",
+    "experiment1*",
+    "experiment5*",
+    "experiment4*",
+    "ehclap_rf_original*",
+    "authentication*",
+    "receiver*",
+    "dashboard*",
+    "tests*",
+]
+
+[tool.setuptools.package-data]
+"fog.database.migrations" = ["*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = [
+    "fog/tests",
+    "puf_simulation/tests",
+    "energy_simulation/tests",
+    "rf_pipeline/tests",
+    "experiment3/tests",
+    "experiment2/tests",
+    "experiment1/tests",
+    "experiment5/tests",
+    "experiment4/tests",
+    "tests",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+packages = ["puf_simulation", "energy_simulation", "rf_pipeline", "experiment3", "experiment2", "experiment1", "experiment5", "experiment4", "authentication", "receiver", "dashboard"]
+ignore_missing_imports = true
+disallow_untyped_defs = false
+
+[tool.coverage.run]
+source = ["fog", "puf_simulation", "energy_simulation", "rf_pipeline", "experiment3", "experiment2", "experiment1", "experiment5", "experiment4", "authentication", "receiver", "dashboard"]
+omit = [
+    "fog/tests/*",
+    "fog/scripts/*",
+    "puf_simulation/tests/*",
+    "puf_simulation/scripts/*",
+    "energy_simulation/tests/*",
+    "energy_simulation/scripts/*",
+    "rf_pipeline/tests/*",
+    "rf_pipeline/scripts/*",
+    "experiment3/tests/*",
+    "experiment2/tests/*",
+    "experiment1/tests/*",
+    "experiment5/tests/*",
+    "experiment4/tests/*",
+    "tests/*",
+]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]

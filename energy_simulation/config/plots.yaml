@@ -1,0 +1,9 @@
+# Phase E10 -- publication-quality figure settings.
+dpi: 300                 # >= 300 enforced by schema
+formats:
+  - png
+  - svg
+  - pdf
+style: seaborn-v0_8-whitegrid
+figure_width_in: 8.0
+figure_height_in: 5.0

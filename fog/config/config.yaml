@@ -1,0 +1,43 @@
+# Top-level application configuration.
+#
+# To move from simulation to real LoRa hardware, change ONLY the `source`
+# block below (type + params). No other file or line of code needs to change.
+
+app_name: eh-clap-fog
+fog_node_id: 1
+environment: simulation
+
+source:
+  # One of: simulation | binary_file | json_file | csv_file | serial | replay
+  type: simulation
+  # Consumed by fog.simulator.traffic_generator.TrafficGenerator via
+  # simulation.yaml. No params needed here for the simulation source.
+  params: {}
+
+  # --- binary_file / json_file / csv_file source params ---
+  # params:
+  #   path: fog/data/samples/session.bin
+
+  # --- serial source params (used once hardware arrives) ---
+  # params:
+  #   port: /dev/ttyUSB0
+  #   baudrate: 115200
+  #   timeout_s: 1.0
+
+  # --- replay source params (re-plays a previously logged database export) ---
+  # params:
+  #   path: fog/data/exports/session.jsonl
+  #   speed_factor: 1.0
+  #   loop: false
+
+dashboard:
+  enabled: true
+  dark_mode: true
+  refresh_interval_s: 2.0
+  max_points: 500
+
+simulation_config_path: fog/config/simulation.yaml
+authentication_config_path: fog/config/authentication.yaml
+database_config_path: fog/config/database.yaml
+logging_config_path: fog/config/logging.yaml
+testbed_config_path: fog/config/testbed.yaml

@@ -1,0 +1,73 @@
+# Experiment 2 -- Per-Primitive Energy Measurement configuration.
+#
+# Benchmarks three authentication primitives (SRAM-PUF Read, ASCON-128
+# Encrypt+Tag, ECDH-P256 Key Agreement) for execution time, energy, current,
+# voltage, and power. Works today with no hardware attached
+# (simulation.enabled: true); flip it off and set serial.port once a real
+# INA219 + ESP32 rig is wired up -- no other file needs to change.
+
+repetitions: 1000
+warmup: 100
+sampling_rate: 1000
+seed: 42
+confidence_level: 0.95
+
+# Real INA219 transport, used only when simulation.enabled is false.
+serial:
+  port: null
+  baudrate: 115200
+  timeout_s: 1.0
+
+# Hardware-free INA219 stand-in (experiment2.logger.INA219Logger). Per-primitive
+# nominal currents are deliberately distinct (PUF cheapest, ECDH most
+# expensive) to mirror the relative cost the real primitives are expected to
+# have on a Cortex-M/ESP32-class MCU.
+simulation:
+  enabled: true
+  nominal_voltage_v: 3.3
+  voltage_noise_v: 0.010
+  idle_current_a: 0.0040
+  current_noise_a: 0.0003
+  puf_current_a: 0.0060
+  ascon_current_a: 0.0110
+  ecdh_current_a: 0.0280
+
+# TimingWindow backend. software works today with no hardware; gpio is a
+# documented stub (experiment2.logger.GPIOTimingWindow) for toggling a pin
+# around the timed operation once real firmware is available.
+timing:
+  backend: software
+  gpio:
+    pin: 17
+
+# Passed straight through to puf_simulation.config.schema.SyntheticConfig.
+puf:
+  memory_size_bytes: 256
+
+# ASCON-128 encrypt+tag operand sizes (experiment2.benchmarks.ASCONBenchmark).
+ascon:
+  variant: Ascon-128
+  key_size_bytes: 16
+  nonce_size_bytes: 16
+  plaintext_size_bytes: 64
+  associated_data_size_bytes: 16
+
+# ECDH-P256 key agreement (experiment2.benchmarks.ECDHBenchmark).
+ecdh:
+  curve: secp256r1
+
+# Idle-loop baseline used to correct out MCU housekeeping power
+# (experiment2.energy.IdleEnergyCalculator).
+idle:
+  repetitions: 200
+  duration_s: 0.005
+
+output:
+  results_dir: experiment2/results
+  plots_dir: experiment2/results/plots
+
+plots:
+  dpi: 150
+  formats: [png]
+  figure_width_in: 8.0
+  figure_height_in: 5.0
