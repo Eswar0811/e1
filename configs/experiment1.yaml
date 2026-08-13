@@ -8,7 +8,7 @@
 
 boards: [node01, node02, node03]
 captures_per_board: 100
-bit_length: 4096
+bit_length: 8192
 majority_threshold: 0.5
 confidence_level: 0.95
 

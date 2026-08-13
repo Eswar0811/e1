@@ -206,10 +206,22 @@ brief's "reuse the existing sender, refactor only if needed." Changes:
   `experiment2_sender.ino`'s `GPIO_TIMING_PIN`.
 - **Build info**: firmware version, git hash (if available), build
   timestamp logged once at boot, matching `experiment1_sender.ino`'s convention.
+- **Onboard SSD1306 OLED** shows live experiment status (sample count,
+  voltage/current/power, mode, run label) -- see the `.ino`'s own header
+  comment for why a custom `oledDisplay` instance is needed instead of the
+  Heltec library's internal one.
 
 Everything else -- INA219 reads, device ID, the voltage label, the
 `selectAuthMode` FULL/NORMAL/LIGHT breakpoints -- is preserved from the
 original.
+
+A few bugs from when OLED support was added have since been fixed: a
+duplicate `Radio.Init()` call that ran *before* `Mcu.begin()` (and even
+when LoRa was disabled); I2C bus setup that depended on init order between
+the OLED and the INA219 rather than an explicit `Wire.begin()`; and the
+OLED redraw being included inside the timed INA219 sampling window, which
+inflated the CSV's `energy_j` field with OLED-render time. See the `.ino`'s
+header comment for the full list.
 
 **Not compiled or flashed against real hardware in this environment** (no
 Arduino toolchain available here) -- verify on your bench.

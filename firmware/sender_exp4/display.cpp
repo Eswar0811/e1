@@ -90,6 +90,10 @@ void exp4_print_console_block(const Exp4DisplayInfo &info) {
     Serial.printf("Battery Voltage      : %.3f V\n", info.battery_voltage_v);
     Serial.printf("Harvest Voltage      : %.3f V\n", info.harvest_voltage_v);
     Serial.printf("Harvest Current      : %.6f A\n", info.harvest_current_a);
+    Serial.printf("Power                : %.3f W\n", info.power_w);
+    Serial.printf("Cumulative Energy    : %.2f mJ\n", info.energy_mj);
+    Serial.printf("PUF                  : %s\n", info.puf_valid ? "VALID" : "INVALID");
+    Serial.printf("Retries              : %u\n", info.retry_count);
     Serial.printf("Authentication Mode  : %s\n", info.auth_mode);
     Serial.printf("Packet Number        : %lu (%s)\n", (unsigned long)info.packet_number, info.tx_kind);
     Serial.printf("Sequence Number      : %lu\n", (unsigned long)info.sequence_number);
@@ -117,17 +121,22 @@ void exp4_print_status_block(const Exp4DisplayInfo &info) {
 }
 
 void exp4_print_csv_line(const Exp4DisplayInfo &info) {
-    // CSV-compatible logging line: Packet,Mode,ACK/NACK,Decision,Latency,Voltage,Current,RSSI,SNR
+    // CSV-compatible logging line:
+    // Packet,PUF,Mode,ACK/NACK,Decision,Retries,Latency,Voltage,Current,Power,Energy,RSSI,SNR
     Serial.printf(
-        "CSV,%lu,%s,%s,%s,%s,%.4f,%.3f,%.6f,%s,%s\n",
+        "CSV,%lu,%s,%s,%s,%s,%s,%u,%.4f,%.3f,%.6f,%.3f,%.2f,%s,%s\n",
         (unsigned long)info.sequence_number,
+        info.puf_valid ? "VALID" : "INVALID",
         info.auth_mode,
         info.tx_kind,
         info.ack_valid ? info.ack_nack : "N/A",
         info.ack_valid ? info.decision : "N/A",
+        info.retry_count,
         info.ack_valid ? info.latency_ms : -1.0f,
         info.battery_voltage_v,
         info.harvest_current_a,
+        info.power_w,
+        info.energy_mj,
         info.ack_valid ? String(info.rssi_dbm, 1).c_str() : "N/A",
         info.ack_valid ? String(info.snr_db, 1).c_str() : "N/A"
     );

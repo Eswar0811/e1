@@ -1,0 +1,16 @@
+{
+    "devices": [
+        {
+            "node": "NODE01",
+            "device_id": "F890769E9EF0",
+            "status": "ACTIVE",
+            "puf_key": "634ddbb24e3b82bdc2c43ceb4cf88d16"
+        },
+        {
+            "node": "NODE02",
+            "device_id": "FC25769E9EF0",
+            "status": "ACTIVE",
+            "puf_key": "f1e2c4709b14acab367ae47997952ec6"
+        }
+    ]
+}

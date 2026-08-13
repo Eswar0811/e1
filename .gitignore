@@ -11,6 +11,9 @@ dist/
 fog/data/
 !fog/data/.gitkeep
 
+fog/results/*
+!fog/results/.gitkeep
+
 rf_pipeline/data/
 !rf_pipeline/data/.gitkeep
 

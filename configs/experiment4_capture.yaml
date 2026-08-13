@@ -1,0 +1,38 @@
+# Real cold-boot SRAM capture config for Experiment 4 hardware provisioning.
+#
+# Reuses experiment1's SRAMCapture/SerialSRAMSource (experiment1/capture.py)
+# unchanged: both are driven entirely by this file's bit_length/serial/
+# output fields, not anything Experiment-1-specific -- see
+# firmware/sender_exp4_capture's BEGIN_CAPTURE protocol and
+# experiment4/crypto/provision_from_capture.py's docstring for why real
+# (not synthetic) captures are required before sender_exp4.ino can
+# reconstruct a PUF key on real hardware.
+#
+# Usage:
+#   1. Fill in serial.ports.node1 below with this board's serial port.
+#   2. ehclap-puf capture --config configs/experiment4_capture.yaml --board node1
+#      (power-cycle the board once per capture, until captures_per_board
+#      frames have been collected) -> experiment4/raw/node1/capture_0000.bin, ...
+#   3. ehclap-exp4 provision-from-capture --capture-dir experiment4/raw/node1 --node-id 1
+#      -> firmware/sender_exp4/provisioning_data.h
+
+boards:
+  - node1
+  - node2
+
+captures_per_board: 20 # matches configs/experiment4.yaml's puf.enrollment.boot_count
+
+bit_length: 8192 # 1024 bytes -- sender_exp4.ino's puf_sram_region size, NOT experiment1.yaml's 4096
+
+simulation:
+  enabled: false # real hardware over serial, not the synthetic stand-in
+
+serial:
+  baudrate: 115200
+  timeout_s: 5.0
+  ports:
+    node1: /dev/cu.usbserial-0001 # e.g. /dev/ttyUSB0 (Linux/macOS) or COM5 (Windows)
+    node2: /dev/cu.usbserial-4
+
+output:
+  raw_dir: experiment4/raw

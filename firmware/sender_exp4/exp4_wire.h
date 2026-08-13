@@ -38,7 +38,6 @@
 #define EXP4_AUTH_FULL   0x10  // PUF_ECDH_ASCON
 #define EXP4_AUTH_NORMAL 0x11  // PUF_ASCON
 #define EXP4_AUTH_LIGHT  0x12  // LIGHTWEIGHT
-
 typedef struct {
     uint8_t  version;
     uint16_t node_id;

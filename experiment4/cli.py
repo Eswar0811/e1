@@ -1,13 +1,14 @@
 """``ehclap-exp4`` command-line entry point (Typer + Rich).
 
-ehclap-exp4 run           # Sender -> Gateway -> Fog -> Gateway -> Sender -> results/experiment4_results.csv
-ehclap-exp4 analyze       # per-mode summary stats -> results/experiment4_summary.csv
-ehclap-exp4 plots         # the 6 required figures
-ehclap-exp4 all           # run -> analyze -> plots, in order
-ehclap-exp4 analyze-full  # publication-quality static-run analysis (analyze-full)
-ehclap-exp4 simulate-24h  # 24h battery/solar-driven adaptive deployment simulation
-ehclap-exp4 validate      # standalone completeness/consistency check -> experiment4_validation.md
-ehclap-exp4 show-config   # print the fully resolved configuration
+ehclap-exp4 run                    # Sender -> Gateway -> Fog -> Gateway -> Sender -> results/experiment4_results.csv
+ehclap-exp4 analyze                # per-mode summary stats -> results/experiment4_summary.csv
+ehclap-exp4 plots                  # the 6 required figures
+ehclap-exp4 all                    # run -> analyze -> plots, in order
+ehclap-exp4 analyze-full           # publication-quality static-run analysis (analyze-full)
+ehclap-exp4 simulate-24h           # 24h battery/solar-driven adaptive deployment simulation
+ehclap-exp4 validate               # standalone completeness/consistency check -> experiment4_validation.md
+ehclap-exp4 provision-from-capture # real cold-boot SRAM captures -> firmware/sender_exp4/provisioning_data.h
+ehclap-exp4 show-config            # print the fully resolved configuration
 """
 
 from __future__ import annotations
@@ -218,6 +219,51 @@ def validate(
         console.print("[bold red]FAIL[/] -- one or more checks did not pass")
         raise typer.Exit(code=1)
     console.print("[bold green]PASS[/] -- all checks passed")
+
+
+@app.command("provision-from-capture")
+def provision_from_capture_cmd(
+    capture_dir: Path = typer.Option(
+        ..., "--capture-dir", help="Directory of *.bin cold-boot captures, e.g. experiment4/raw/node1 "
+        "(see configs/experiment4_capture.yaml + firmware/sender_exp4_capture)"
+    ),
+    node_id: int = typer.Option(1, "--node-id", help="EXP4_NODE_ID being provisioned -- must match sender_exp4.ino"),
+    output_path: Path = typer.Option(
+        Path("firmware/sender_exp4/provisioning_data.h"), "--output", help="Where to write the generated header"
+    ),
+    config_path: Path | None = _ConfigOpt,
+) -> None:
+    """Enroll a device from real cold-boot SRAM captures and write
+    firmware/sender_exp4/provisioning_data.h -- the real-hardware
+    counterpart of the synthetic path in experiment4/README.md's
+    "Provisioning a device" section. See
+    experiment4/crypto/provision_from_capture.py's docstring for why
+    synthetic-provisioned helper data can never reconstruct against real
+    board SRAM."""
+    from experiment4.crypto import puf
+    from experiment4.crypto.provision_from_capture import load_boot_images, provision_device_from_real_capture
+    from experiment4.crypto.provisioning_export import render_c_header
+
+    cfg = load_experiment4_config(config_path)
+    ecc = puf.build_ecc(cfg.puf.ecc.repetition_factor, cfg.puf.ecc.secret_length_bits)
+    boot_images = load_boot_images(
+        capture_dir, memory_size_bytes=cfg.puf.synthetic.memory_size_bytes, seed=cfg.puf.provisioning_seed
+    )
+    device = provision_device_from_real_capture(
+        node_id=node_id,
+        boot_images=boot_images,
+        enrollment_config=cfg.puf.enrollment,
+        ecc=ecc,
+        crypto_config=cfg.puf.crypto,
+        rng_seed=cfg.puf.provisioning_seed,
+    )
+
+    resolved_output = resolve_path(output_path)
+    resolved_output.write_text(render_c_header(device, hkdf_info=cfg.puf.crypto.hkdf_info))
+
+    console.print(f"[bold green]done[/] -- enrolled node_id={node_id} from {len(boot_images)} boot captures")
+    console.print(f"wrote {resolved_output}")
+    console.print(f"device_key (load into the fog's KeyStore): {device.device_key.key_bytes.hex()}")
 
 
 @app.command("show-config")

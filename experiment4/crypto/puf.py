@@ -50,10 +50,14 @@ class ProvisionedDevice:
     node_id: int
     helper: HelperData
     device_key: DeviceKey
-    sram_generator: SRAMGenerator
+    sram_generator: SRAMGenerator | None
     """Kept only so the *simulated* sender can draw fresh noisy boots that
     are consistent with this device's fabricated cell profile -- a stand-in
-    for a real board's physical SRAM. Not part of what a real device ships."""
+    for a real board's physical SRAM. Not part of what a real device ships.
+    None for a device provisioned from real hardware captures (see
+    experiment4.crypto.provision_from_capture) -- draw_noisy_boot() must
+    never be called on one of those; there is no synthetic profile to draw
+    from, only the real board itself."""
 
 
 def build_ecc(repetition_factor: int = 5, secret_length_bits: int = 128) -> ECCCode:

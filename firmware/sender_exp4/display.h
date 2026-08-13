@@ -22,6 +22,10 @@ struct Exp4DisplayInfo {
     float    battery_voltage_v;
     float    harvest_voltage_v;
     float    harvest_current_a;
+    float    power_w;        // state.last_power_w -- the same reading the telemetry payload carries
+    float    energy_mj;      // cumulative since boot (Power_W * dt_ms, read_ina219_averaged())
+    bool     puf_valid;      // state.puf_key_valid
+    uint8_t  retry_count;    // ACK retries used for this transmission (0..MAX_ACK_RETRIES)
     const char *auth_mode;   // "FULL" / "NORMAL" / "LIGHT"
     const char *tx_kind;     // "NORMAL" / "REPLAY" / "FORGED" / "TAMPERED"
     uint32_t packet_number;  // this sender's own send-attempt counter

@@ -95,6 +95,44 @@ class Packet:
     metadata: PacketMetadata = field(default_factory=PacketMetadata)
 
     # ------------------------------------------------------------------ #
+    # Payload decoding
+    # ------------------------------------------------------------------ #
+    def decode_payload(self):
+        """
+        Decode application payload.
+
+        Returns a dictionary if the payload is recognised,
+        otherwise returns None.
+        """
+        if len(self.payload) == 0:
+            return None
+
+        try:
+            return json.loads(self.payload.decode())
+        except Exception:
+            return {
+                "raw_payload": self.payload.hex()
+            }
+
+    @property
+    def payload_size(self):
+        return len(self.payload)
+
+    @property
+    def is_empty(self):
+        return len(self.payload) == 0
+
+    def summary(self):
+        return {
+            "node": self.node_id,
+            "seq": self.sequence_number,
+            "rssi": self.rssi,
+            "snr": self.snr,
+            "payload_length": len(self.payload),
+            "crc_ok": self.verifyCRC(),
+        }
+
+    # ------------------------------------------------------------------ #
     # Authentication
     # ------------------------------------------------------------------ #
     def signing_bytes(self) -> bytes:
@@ -256,7 +294,12 @@ class Packet:
     # JSON (de)serialization
     # ------------------------------------------------------------------ #
     def toJSON(self) -> str:
-        return json.dumps(self._to_jsonable())
+        # decoded_payload is JSON-export-only: _to_jsonable() also backs the
+        # CSV writer (fog/io/csv_source.py's DictWriter with a fixed
+        # fieldnames=CSV_FIELDS), which raises on any key outside that set.
+        data = self._to_jsonable()
+        data["decoded_payload"] = self.decode_payload()
+        return json.dumps(data)
 
     def _to_jsonable(self) -> dict[str, Any]:
         return {
@@ -309,6 +352,8 @@ class Packet:
     # Human-readable rendering
     # ------------------------------------------------------------------ #
     def prettyPrint(self) -> str:
+        decoded = self.decode_payload()
+
         lines = [
             "Packet {",
             f"  version          : {self.version}",
@@ -318,7 +363,12 @@ class Packet:
             f"  timestamp        : {self.timestamp}",
             f"  sequence_number  : {self.sequence_number}",
             f"  nonce            : {self.nonce.hex()}",
-            f"  payload          : {len(self.payload)} bytes",
+        ]
+        if decoded:
+            lines.append(f"  decoded_payload  : {decoded}")
+        else:
+            lines.append(f"  payload          : {self.payload.hex()}")
+        lines += [
             f"  auth_tag         : {self.auth_tag.hex()}",
             f"  crc              : 0x{self.crc:04x} (valid={self.verifyCRC()})",
             f"  rssi / snr       : {self.rssi:.1f} dBm / {self.snr:.1f} dB",
