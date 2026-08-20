@@ -33,8 +33,9 @@
  * README.md in this directory.
  */
 
-#include "LoRaWan_APP.h"
 #include "Arduino.h"
+#include <SPI.h>
+#include <RadioLib.h>
 
 #include "forwarder.h"
 
@@ -43,16 +44,97 @@
 // fog PC connected to gateway_exp4's USB serial.
 #define ENABLE_LORA 1
 
-#define RF_FREQUENCY                915000000
-#define TX_OUTPUT_POWER             5
+#define RF_FREQUENCY                865000000
+#define TX_OUTPUT_POWER             14
 #define LORA_BANDWIDTH              0
-#define LORA_SPREADING_FACTOR       7
+#define LORA_SPREADING_FACTOR       9
 #define LORA_CODINGRATE             1
 #define LORA_PREAMBLE_LENGTH        8
-#define LORA_SYMBOL_TIMEOUT         0
+#define LORA_SYMBOL_TIMEOUT         12
 #define LORA_FIX_LENGTH_PAYLOAD_ON  false
 #define LORA_IQ_INVERSION_ON        false
 
+// ---- Minimal shim reproducing the handful of Semtech-style "Radio.*"/
+// "RadioEvents_t" calls this file makes, so the relay logic below is
+// unchanged from the "Heltec ESP32 Dev-Boards"-based version. That
+// library's precompiled SX1262 driver never delivered a DIO1 RX-done
+// interrupt to OnRxDone on this exact board -- confirmed across two
+// Arduino-ESP32 core versions, two library versions, and even Heltec's own
+// unmodified example sketch, all identical failures -- so the radio layer
+// moved to RadioLib (source-based, not a precompiled per-chip archive).
+//
+// Heltec WiFi LoRa 32 V3 SX1262 pinout, from the vendor library's own
+// driver/board-config.h (WIFI_LORA_32_V3 branch): NSS=8, DIO1=14, RESET=12,
+// BUSY=13, SCK=9, MISO=11, MOSI=10.
+#define LORA_PIN_NSS   8
+#define LORA_PIN_DIO1  14
+#define LORA_PIN_RST   12
+#define LORA_PIN_BUSY  13
+#define LORA_PIN_SCK   9
+#define LORA_PIN_MISO  11
+#define LORA_PIN_MOSI  10
+
+typedef struct {
+    void (*TxDone)(void);
+    void (*TxTimeout)(void);
+    void (*RxDone)(uint8_t *payload, uint16_t size, int16_t rssi, int8_t snr);
+} RadioEvents_t;
+
+static SX1262 radiolib_sx1262 = new Module(LORA_PIN_NSS, LORA_PIN_DIO1, LORA_PIN_RST, LORA_PIN_BUSY);
+static volatile bool radiolib_rx_flag = false;
+static void radiolib_on_dio1() { radiolib_rx_flag = true; }
+
+static float radiolib_bw_khz(uint32_t bwIndex) {
+    switch (bwIndex) { case 1: return 250.0f; case 2: return 500.0f; default: return 125.0f; }
+}
+
+class RadioShimClass {
+public:
+    RadioEvents_t *events = nullptr;
+    void Init(RadioEvents_t *ev) { events = ev; }
+    void Send(uint8_t *data, size_t len) {
+        // Crystal-oscillator standby (not the default fast-RC one) so the
+        // TCXO/XOSC is locked before TX -- the gateway replies almost
+        // immediately after RX (far less settling time than the sender,
+        // which idles 5-15s between its own transmissions), so a frequency
+        // error here specifically on the gateway's downlink is plausible.
+        radiolib_sx1262.standby(RADIOLIB_SX126X_STANDBY_XOSC);
+        int status = radiolib_sx1262.transmit(data, len);
+        if (status == RADIOLIB_ERR_NONE) { if (events && events->TxDone) events->TxDone(); }
+        else { if (events && events->TxTimeout) events->TxTimeout(); }
+    }
+    void Rx(uint32_t) {
+        radiolib_rx_flag = false;
+        radiolib_sx1262.setDio1Action(radiolib_on_dio1);
+        radiolib_sx1262.startReceive();
+    }
+    void Sleep() { radiolib_sx1262.standby(); }
+    void IrqProcess() {
+        if (!radiolib_rx_flag) return;
+        radiolib_rx_flag = false;
+        static uint8_t rxbuf[256];
+        int len = radiolib_sx1262.getPacketLength();
+        if (len <= 0 || len > (int)sizeof(rxbuf)) { radiolib_sx1262.startReceive(); return; }
+        int status = radiolib_sx1262.readData(rxbuf, len);
+        radiolib_sx1262.startReceive();
+        if (status == RADIOLIB_ERR_NONE && events && events->RxDone) {
+            events->RxDone(rxbuf, (uint16_t)len,
+                            (int16_t)radiolib_sx1262.getRSSI(), (int8_t)radiolib_sx1262.getSNR());
+        }
+    }
+} Radio;
+
+static void radiolib_begin(uint32_t freqHz, uint32_t bwIndex, uint8_t sf, uint8_t crIndex,
+                            int8_t powerDbm, uint16_t preambleLen) {
+    SPI.begin(LORA_PIN_SCK, LORA_PIN_MISO, LORA_PIN_MOSI, LORA_PIN_NSS);
+    int status = radiolib_sx1262.begin(freqHz / 1000000.0f, radiolib_bw_khz(bwIndex), sf, crIndex + 4,
+                                        RADIOLIB_SX126X_SYNC_WORD_PRIVATE, powerDbm, preambleLen);
+    if (status != RADIOLIB_ERR_NONE) {
+        Serial.printf("RadioLib init failed, code %d\n", status);
+    }
+    radiolib_sx1262.setCRC(true);
+    radiolib_sx1262.invertIQ(false);
+}
 
 #define FOG_REPLY_TIMEOUT_MS  2000  // how long to wait for the fog's ACK/NACK before giving up on relaying one back
 
@@ -66,7 +148,7 @@
 // whatever's free on your wiring before enabling; disabled by default so a
 // bare bench bring-up (LoRa off, fog not connected) still boots cleanly.
 #define GW_DEBUG_ENABLED 1
-#define GW_DEBUG_RX_PIN  18
+#define GW_DEBUG_RX_PIN  -1
 #define GW_DEBUG_TX_PIN  17
 #define GW_LOG(...) Serial.printf(__VA_ARGS__)
 
@@ -95,6 +177,9 @@ void OnRxDone(uint8_t *payload,
               int16_t rssi,
               int8_t snr)
 {
+    Serial.printf("RX EVENT size=%u rssi=%d snr=%d\n",
+                  (unsigned)size, rssi, snr);
+
     if (size > EXP4_GW_BUFFER_SIZE)
         size = EXP4_GW_BUFFER_SIZE;
 
@@ -105,6 +190,8 @@ void OnRxDone(uint8_t *payload,
     last_rx_snr = snr;
 
     lora_rx_done = true;
+
+    Radio.Rx(0);
 }
 #endif
 
@@ -135,7 +222,9 @@ static void process_uplink_frame(uint8_t *frame, size_t frame_len, int16_t rssi_
     }
     GW_LOG("downlink: %s\n", reply.c_str());
 #if ENABLE_LORA
-    Radio.Send((uint8_t *)reply.c_str(), reply.length());
+    uint8_t ack_buffer[128];
+    reply.toCharArray((char *)ack_buffer, sizeof(ack_buffer));
+    Radio.Send(ack_buffer, strlen((char *)ack_buffer));
 #endif
 
 
@@ -153,8 +242,6 @@ void setup()
                   GW_DEBUG_TX_PIN);
 #endif
 
-    Mcu.begin(HELTEC_BOARD, SLOW_CLK_TPYE);
-
 #if ENABLE_LORA
 
     RadioEvents.TxDone = OnTxDone;
@@ -162,39 +249,8 @@ void setup()
     RadioEvents.RxDone = OnRxDone;
 
     Radio.Init(&RadioEvents);
-
-    Radio.SetChannel(RF_FREQUENCY);
-
-    Radio.SetTxConfig(
-        MODEM_LORA,
-        TX_OUTPUT_POWER,
-        0,
-        LORA_BANDWIDTH,
-        LORA_SPREADING_FACTOR,
-        LORA_CODINGRATE,
-        LORA_PREAMBLE_LENGTH,
-        LORA_FIX_LENGTH_PAYLOAD_ON,
-        true,
-        0,
-        0,
-        LORA_IQ_INVERSION_ON,
-        3000);
-
-    Radio.SetRxConfig(
-        MODEM_LORA,
-        LORA_BANDWIDTH,
-        LORA_SPREADING_FACTOR,
-        LORA_CODINGRATE,
-        0,
-        LORA_PREAMBLE_LENGTH,
-        LORA_SYMBOL_TIMEOUT,
-        LORA_FIX_LENGTH_PAYLOAD_ON,
-        0,
-        true,
-        0,
-        0,
-        LORA_IQ_INVERSION_ON,
-        true);
+    radiolib_begin(RF_FREQUENCY, LORA_BANDWIDTH, LORA_SPREADING_FACTOR, LORA_CODINGRATE,
+                   TX_OUTPUT_POWER, LORA_PREAMBLE_LENGTH);
 
     Radio.Rx(0);
 
@@ -206,6 +262,7 @@ void setup()
 void loop() {
 #if ENABLE_LORA
     Radio.IrqProcess();
+
     if (lora_rx_done) {
         lora_rx_done = false;
         process_uplink_frame(lora_rx_buf, lora_rx_len, last_rx_rssi, last_rx_snr);

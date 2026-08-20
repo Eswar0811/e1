@@ -11,7 +11,19 @@
 
 #include <stddef.h>
 #include <stdint.h>
+
+// OLED support needs a driver library (e.g. the Heltec board package's
+// HT_SSD1306Wire.h) that this project no longer depends on now that the
+// radio layer moved to RadioLib -- see sender_exp4.ino's RadioLib shim
+// comment. Off by default; a future re-enable needs both ENABLE_OLED in
+// sender_exp4.ino and an OLED driver dependency back in platformio.ini.
+#ifndef EXP4_DISPLAY_HAS_OLED
+#define EXP4_DISPLAY_HAS_OLED 0
+#endif
+
+#if EXP4_DISPLAY_HAS_OLED
 #include "HT_SSD1306Wire.h"
+#endif
 
 // Everything the spec's serial console block / OLED / CSV log need for one
 // transmission's outcome. ack_valid == false means no reply was received
@@ -39,8 +51,10 @@ struct Exp4DisplayInfo {
     float       snr_db;
 };
 
+#if EXP4_DISPLAY_HAS_OLED
 void exp4_oled_splash(SSD1306Wire *oled, const char *line1, const char *line2);
 void exp4_oled_update(SSD1306Wire *oled, const Exp4DisplayInfo &info);
+#endif
 
 // The spec's full serial console block -- printed after every transmission.
 void exp4_print_console_block(const Exp4DisplayInfo &info);

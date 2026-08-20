@@ -440,6 +440,17 @@ def make_decision(pkt):
     if pkt["status"] != "OK":
         return "NACK", "BAD_STATUS"
 
+    # Cryptographic tamper/forgery detection. FULL/NORMAL telemetry is
+    # ASCON-128 AEAD; decrypt_full_telemetry()/decrypt_normal_telemetry()
+    # return voltage=None precisely when the tag failed to verify (crypto
+    # support is available and every registered device has a puf_key here,
+    # so this isn't a setup gap -- see this module's header comment). This
+    # is the check that was missing: a forged/tampered FULL or NORMAL
+    # packet with a recomputed CRC would otherwise sail through every check
+    # below and get ACK'd despite the AEAD tag not verifying.
+    if mode in ("FULL", "NORMAL") and voltage is None:
+        return "NACK", "TAG_VERIFY_FAIL"
+
     # Energy-aware authentication check -- only possible when telemetry is
     # readable in cleartext (LIGHT mode). FULL/NORMAL encrypt it, so there's
     # no voltage to check the declared mode against here; trust auth_level.
@@ -529,6 +540,7 @@ def main():
     unknown_device = 0
     bad_status = 0
     mode_mismatch = 0
+    tag_verify_fail = 0
 
     full_count = 0
     normal_count = 0
@@ -651,6 +663,8 @@ def main():
                         bad_status += 1
                     elif reason.startswith("MODE_MISMATCH"):
                         mode_mismatch += 1
+                    elif reason == "TAG_VERIFY_FAIL":
+                        tag_verify_fail += 1
 
                 current = {"payload": None, "rssi": None, "snr": None, "length": None}
     except KeyboardInterrupt:
@@ -672,6 +686,7 @@ def main():
         print(f"  Unknown Device : {unknown_device}")
         print(f"  Bad Status     : {bad_status}")
         print(f"  Mode Mismatch  : {mode_mismatch}")
+        print(f"  Tag Verify Fail: {tag_verify_fail}")
         print(f"Mode FULL        : {full_count}")
         print(f"Mode NORMAL      : {normal_count}")
         print(f"Mode LIGHT       : {light_count}")

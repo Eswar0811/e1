@@ -40,23 +40,12 @@
     // ---- OLED: optional, same convention as firmware/experiment5_sender.ino.
     #define ENABLE_OLED 0
 
-    #ifndef WIFI_LORA_32_V3
-    #define WIFI_LORA_32_V3
-    #endif
-
-    #ifndef HELTEC_BOARD
-    #define HELTEC_BOARD 30 // WIFI_LORA_32_V3, per ESP32_Mcu.h's board-id table
-    #endif
-
-    #ifndef SLOW_CLK_TPYE
-    #define SLOW_CLK_TPYE 0
-    #endif
-
-    #include "LoRaWan_APP.h"
     #include "Arduino.h"
     #include <Wire.h>
     #include <Adafruit_INA219.h>
     #include <math.h>
+    #include <SPI.h>
+    #include <RadioLib.h>
 
     #include "mbedtls/ecdh.h"
     #include "mbedtls/ecp.h"
@@ -88,20 +77,101 @@
     // with this at 0 since there is then no return channel.
     #define ENABLE_LORA 1
 
-    #define RF_FREQUENCY                915000000
-    #define TX_OUTPUT_POWER             5
+    #define RF_FREQUENCY                865000000
+    #define TX_OUTPUT_POWER             14
     #define LORA_BANDWIDTH              0
-    #define LORA_SPREADING_FACTOR       7
+    #define LORA_SPREADING_FACTOR       9
     #define LORA_CODINGRATE             1
     #define LORA_PREAMBLE_LENGTH        8
-    #define LORA_SYMBOL_TIMEOUT         0
+    #define LORA_SYMBOL_TIMEOUT         12
     #define LORA_FIX_LENGTH_PAYLOAD_ON  false
     #define LORA_IQ_INVERSION_ON        false
-    #define LORA_RX_TIMEOUT_MS          3000
+    #define LORA_RX_TIMEOUT_MS          5000
 
     #define BUFFER_SIZE       160
     #define TX_INTERVAL_MS    5000  // periodic auto-send cadence (spec: "transmit packets periodically")
-    #define MAX_ACK_RETRIES   3     // resends of the same wire frame before giving up on this attempt
+    #define MAX_ACK_RETRIES   5     // resends of the same wire frame before giving up on this attempt
+    #define EXP4_PACKET_LIMIT 100   // hard stop after this many packets, for controlled dataset runs
+
+    // ---- Minimal shim reproducing the handful of Semtech-style "Radio.*"/
+    // "RadioEvents_t" calls this file makes, so the TX/RX/packet logic below
+    // is unchanged from the "Heltec ESP32 Dev-Boards"-based version. That
+    // library's precompiled SX1262 driver never delivered a DIO1 RX-done
+    // interrupt to OnRxDone on this exact board -- confirmed across two
+    // Arduino-ESP32 core versions, two library versions, and even Heltec's
+    // own unmodified example sketch, all identical failures -- so the radio
+    // layer moved to RadioLib (source-based, not a precompiled per-chip
+    // archive).
+    //
+    // Heltec WiFi LoRa 32 V3 SX1262 pinout, from the vendor library's own
+    // driver/board-config.h (WIFI_LORA_32_V3 branch): NSS=8, DIO1=14,
+    // RESET=12, BUSY=13, SCK=9, MISO=11, MOSI=10.
+    #define LORA_PIN_NSS   8
+    #define LORA_PIN_DIO1  14
+    #define LORA_PIN_RST   12
+    #define LORA_PIN_BUSY  13
+    #define LORA_PIN_SCK   9
+    #define LORA_PIN_MISO  11
+    #define LORA_PIN_MOSI  10
+
+    typedef struct {
+        void (*TxDone)(void);
+        void (*TxTimeout)(void);
+        void (*RxDone)(uint8_t *payload, uint16_t size, int16_t rssi, int8_t snr);
+    } RadioEvents_t;
+
+    static SX1262 radiolib_sx1262 = new Module(LORA_PIN_NSS, LORA_PIN_DIO1, LORA_PIN_RST, LORA_PIN_BUSY);
+    static volatile bool radiolib_rx_flag = false;
+    static void radiolib_on_dio1() { radiolib_rx_flag = true; }
+
+    static float radiolib_bw_khz(uint32_t bwIndex) {
+        switch (bwIndex) { case 1: return 250.0f; case 2: return 500.0f; default: return 125.0f; }
+    }
+
+    class RadioShimClass {
+    public:
+        RadioEvents_t *events = nullptr;
+        void Init(RadioEvents_t *ev) { events = ev; }
+        void Send(uint8_t *data, size_t len) {
+            // Crystal-oscillator standby (not the default fast-RC one) so
+            // the TCXO/XOSC is locked before TX.
+            radiolib_sx1262.standby(RADIOLIB_SX126X_STANDBY_XOSC);
+            int status = radiolib_sx1262.transmit(data, len);
+            if (status == RADIOLIB_ERR_NONE) { if (events && events->TxDone) events->TxDone(); }
+            else { if (events && events->TxTimeout) events->TxTimeout(); }
+        }
+        void Rx(uint32_t) {
+            radiolib_rx_flag = false;
+            radiolib_sx1262.setDio1Action(radiolib_on_dio1);
+            radiolib_sx1262.startReceive();
+        }
+        void Sleep() { radiolib_sx1262.standby(); }
+        void IrqProcess() {
+            if (!radiolib_rx_flag) return;
+            radiolib_rx_flag = false;
+            static uint8_t rxbuf[256];
+            int len = radiolib_sx1262.getPacketLength();
+            if (len <= 0 || len > (int)sizeof(rxbuf)) { radiolib_sx1262.startReceive(); return; }
+            int status = radiolib_sx1262.readData(rxbuf, len);
+            radiolib_sx1262.startReceive();
+            if (status == RADIOLIB_ERR_NONE && events && events->RxDone) {
+                events->RxDone(rxbuf, (uint16_t)len,
+                                (int16_t)radiolib_sx1262.getRSSI(), (int8_t)radiolib_sx1262.getSNR());
+            }
+        }
+    } Radio;
+
+    static void radiolib_begin(uint32_t freqHz, uint32_t bwIndex, uint8_t sf, uint8_t crIndex,
+                                int8_t powerDbm, uint16_t preambleLen) {
+        SPI.begin(LORA_PIN_SCK, LORA_PIN_MISO, LORA_PIN_MOSI, LORA_PIN_NSS);
+        int status = radiolib_sx1262.begin(freqHz / 1000000.0f, radiolib_bw_khz(bwIndex), sf, crIndex + 4,
+                                            RADIOLIB_SX126X_SYNC_WORD_PRIVATE, powerDbm, preambleLen);
+        if (status != RADIOLIB_ERR_NONE) {
+            Serial.printf("RadioLib init failed, code %d\n", status);
+        }
+        radiolib_sx1262.setCRC(true);
+        radiolib_sx1262.invertIQ(false);
+    }
 
     #define FW_VERSION "1.0.0"
     #ifndef GIT_HASH
@@ -149,7 +219,7 @@
     static uint32_t stat_latency_count = 0;
 
     enum class ModeOverride { AUTO, FORCE_FULL, FORCE_NORMAL, FORCE_LIGHT };
-    ModeOverride mode_override = ModeOverride::AUTO;
+    ModeOverride mode_override = ModeOverride::FORCE_LIGHT;
 
     static mbedtls_entropy_context entropy_ctx;
     static mbedtls_ctr_drbg_context drbg_ctx;
@@ -258,6 +328,7 @@
     #if ENABLE_LORA
         lora_rx_done = false;
         Radio.Send((uint8_t *)data, len);
+        Radio.Rx(0); // arm immediately -- the gateway can reply fast enough that any delay here risks missing the downlink's preamble entirely
         unsigned long start = millis();
         while (!lora_rx_done && (millis() - start) < LORA_RX_TIMEOUT_MS) {
             Radio.IrqProcess();
@@ -475,6 +546,12 @@ static const char *tx_kind_name(Exp4TxKind kind) {
         if (packet_number % 100 == 0) {
             print_experiment_stats();
         }
+
+        if (packet_number >= EXP4_PACKET_LIMIT) {
+            print_experiment_stats();
+            Serial.println("EXP4 COMPLETE");
+            while (1) delay(1000);
+        }
     }
     void setup() {
         Serial.begin(115200);
@@ -548,19 +625,7 @@ static const char *tx_kind_name(Exp4TxKind kind) {
             Serial.println("[DIAG 8] About to read SRAM");
             Serial.flush();
 
-            Serial.println("SRAM:");
-            for (int i = 0; i < 32; i++) {
-                Serial.printf("%02X ", puf_sram_region[i]);
-            }
-            Serial.println();
-            Serial.println("===== FIRST 64 SRAM BYTES =====");
-            for (int i = 0; i < 64; i++) {
-                Serial.printf("%02X", puf_sram_region[i]);
-                if ((i + 1) % 16 == 0) {
-                    Serial.println();
-                }
-            }
-            Serial.println("===============================");
+            Serial.println("SRAM PUF capture complete");
 
             state.puf_key_valid = puf_reconstruct_key(
                 puf_sram_region, &exp4_puf_helper, EXP4_NODE_ID,
@@ -568,20 +633,6 @@ static const char *tx_kind_name(Exp4TxKind kind) {
             );
             log_line(state.puf_key_valid ? LogLevel::INFO : LogLevel::ERROR,
                     state.puf_key_valid ? "PUF key reconstructed" : "PUF reconstruction FAILED -- checksum mismatch");
-            if (state.puf_key_valid) {
-                // One-time enrollment export: copy this into config/devices.json's
-                // "puf_key" field for NODE<EXP4_NODE_ID> so the fog can decrypt
-                // NORMAL-mode telemetry. Not sent over the air -- serial/USB only.
-                Serial.print("=== NODE");
-                Serial.print(EXP4_NODE_ID);
-                Serial.println(" PUF KEY (enrollment only, remove after copying) ===");
-                for (size_t i = 0; i < sizeof(state.puf_key); i++) {
-                    if (state.puf_key[i] < 0x10) Serial.print("0");
-                    Serial.print(state.puf_key[i], HEX);
-                }
-                Serial.println();
-                Serial.println("======================");
-            }
             if (!state.puf_key_valid) {
                 Serial.println("===== PUF DEBUG =====");
                 Serial.print("Reset reason: ");
@@ -628,8 +679,6 @@ static const char *tx_kind_name(Exp4TxKind kind) {
         digitalWrite(Vext, LOW);
         delay(100);
     #endif
-
-        Mcu.begin(HELTEC_BOARD, SLOW_CLK_TPYE);
 
         DEVICE_ID = getDeviceID();
         log_line(LogLevel::INFO, String("device_id=") + DEVICE_ID);
@@ -701,11 +750,8 @@ static const char *tx_kind_name(Exp4TxKind kind) {
         RadioEvents.TxTimeout = OnTxTimeout;
         RadioEvents.RxDone = OnRxDone;
         Radio.Init(&RadioEvents);
-        Radio.SetChannel(RF_FREQUENCY);
-        Radio.SetTxConfig(MODEM_LORA, TX_OUTPUT_POWER, 0, LORA_BANDWIDTH, LORA_SPREADING_FACTOR, LORA_CODINGRATE,
-                            LORA_PREAMBLE_LENGTH, LORA_FIX_LENGTH_PAYLOAD_ON, true, 0, 0, LORA_IQ_INVERSION_ON, 3000);
-        Radio.SetRxConfig(MODEM_LORA, LORA_BANDWIDTH, LORA_SPREADING_FACTOR, LORA_CODINGRATE, 0, LORA_PREAMBLE_LENGTH,
-                            LORA_SYMBOL_TIMEOUT, LORA_FIX_LENGTH_PAYLOAD_ON, 0, true, 0, 0, LORA_IQ_INVERSION_ON, true);
+        radiolib_begin(RF_FREQUENCY, LORA_BANDWIDTH, LORA_SPREADING_FACTOR, LORA_CODINGRATE,
+                       TX_OUTPUT_POWER, LORA_PREAMBLE_LENGTH);
         log_line(LogLevel::INFO, "LoRa radio initialized");
     #endif
 

@@ -1,0 +1,4 @@
+operation,measured_energy_uJ,model_energy_uJ,difference_uJ,percentage_difference,observation
+SRAM-PUF verification,2.0779105411184697,45.0,-42.92208945888153,-95.38242101973673,measured energy is below the model -- model may overestimate real-hardware cost
+ASCON-128 encrypt+tag,10.837779734935877,255.0,-244.16222026506412,-95.74989030002514,measured energy is below the model -- model may overestimate real-hardware cost
+ECDH-P256 key agreement,23636.338533884005,1225.0,22411.338533884005,1829.4970231742045,measured energy exceeds the model -- likely MCU/peripheral overhead not captured by the model

@@ -1,0 +1,119 @@
+E5 CODE LOCATION — SEARCH RESULTS
+==================================================
+Method: repo-wide grep for every keyword in the audit brief (Lyapunov,
+24hour/24_hour, energy_trace, battery, reserve, utility, brownout, attack,
+spoofing, cloning, manipulation, authentication_level, always-L3, always-L1,
+fixed-threshold, V-sweep), across *.py/*.md/*.yaml/*.json, excluding .venv.
+
+FINDING: no single implementation matches the brief's exact description
+(RF spoofing / PUF cloning / energy manipulation attacks; V-sweep over
+0.010-0.600; baselines literally named Always-L3/Always-L1/Fixed-threshold;
+NASA POWER irradiance). Three DIFFERENT, only-partially-overlapping
+candidates exist. None lives in a directory called "experiment5" with this
+content — see note at the bottom.
+
+--------------------------------------------------
+CANDIDATE 1 — energy_simulation/  (closest match to "Lyapunov + V + baselines")
+--------------------------------------------------
+1. Simulation entry script:
+   - energy_simulation/app/cli.py  (commands: harvest, simulate, analyze,
+     report, scenario, compare, show-config)
+   - Core engine: energy_simulation/optimization/lyapunov.py
+     -> LyapunovStrategy (real Q(t) virtual-queue, V parameter, drift-plus-
+        penalty decision), GreedyStrategy ("always strongest tier allowed"
+        baseline), ThresholdStrategy ("fixed SoC threshold" baseline)
+   - energy_simulation/authentication/policy.py (AdaptiveAuthPolicy —
+     SoC -> tier mapping; tiers are CRITICAL/HIGH/NORMAL/LOW/MINIMAL, an
+     internal "Phase E5" label INSIDE this package's own docstrings — this
+     is NOT the same "E5" as the paper's Experiment 5; see note below)
+
+2. Configuration files:
+   - energy_simulation/config/authentication.yaml (v_parameter: 50.0 — a
+     single fixed value, not a sweep list)
+   - energy_simulation/config/simulation.yaml (duration_s: 86400.0 [24h],
+     timestep_s: 1.0 -> 86,400 one-second slots, NOT 1,440 one-minute slots)
+   - energy_simulation/config/schema.py (AuthLevel, OptimizerStrategy enums)
+
+3. Input datasets:
+   - energy_simulation/datasets/harvest_profile.csv (1,440 rows at 60s
+     resolution — this IS a 24h/1-minute profile, but it is a *generated
+     preview* written by `energysim harvest`, not a measured/NASA input)
+   - energy_simulation/datasets/measured_irradiance.csv (144 rows at 600s
+     resolution = 24h). Its own README calls it explicitly a "sample"
+     trace: "Replace it with your real solar-panel log; nothing else
+     changes." NO reference to NASA POWER anywhere in this repo (grep for
+     "nasa.power"/"nasa_power", case-insensitive, zero hits repo-wide).
+
+4. Output directories (REAL, already generated — see Step 2):
+   - energy_simulation/reports/default/  (trace.csv, trace.sqlite,
+     node_metrics.csv/json, fleet_metrics.json, plots/ — 20 figures
+     including node0_lyapunov_queue.png)
+   - energy_simulation/reports/scenario_sunny_day/ (same structure)
+   - energy_simulation/reports/compare/strategy_comparison.json (the one
+     real 3-way baseline comparison found: lyapunov vs. greedy vs.
+     threshold — see Step 6 in the audit report for the actual numbers,
+     which do not match the brief's claimed baseline names or figures)
+
+--------------------------------------------------
+CANDIDATE 2 — experiment4/sim24h/  ("simulate-24h", packet-level attacks)
+--------------------------------------------------
+1. Simulation entry script:
+   - experiment4/sim24h/pipeline.py -> run_full_pipeline() : "Orchestrates
+     one `simulate-24h` run end to end: load Experiment 2 stats -> simulate
+     -> hourly stats -> significance tests -> plots -> tables -> report."
+   - experiment4/sim24h/simulator.py (run_simulation), attacks.py
+     (AttackType.NORMAL/FORGERY/REPLAY/TAMPERING — NOT RF spoofing / PUF
+     cloning / energy manipulation), attack_stats.py (confusion matrix),
+     node_state.py, harvest_profile.py, packet_log.py, hourly_stats.py,
+     stats.py, tables.py, plots.py, report.py
+   - Invoked via experiment4/cli.py
+
+2. Configuration: experiment4/sim24h/config.py + experiment4/config.py
+
+3. Input datasets: experiment4/sim24h/harvest_profile.py (generates its
+   own profile at runtime — did not find a checked-in NASA POWER file
+   consumed by this module)
+
+4. Output directories found with REAL content:
+   - experiment4/output/report/energy_denial_logs/{benign_log.csv,
+     flood_with_budget_log.csv, flood_without_budget_log.csv} — real
+     per-packet logs with "battery_brownout" rows and Forgery/Replay/
+     Tampering attack outcomes ("correctly rejected" verification
+     messages). This is genuine executed output, but for the
+     energy-denial attack study, not a Lyapunov V-sweep.
+   - No experiment4/output/ artifact named energy_trace.csv,
+     lyapunov_sweep.csv, battery_trace.csv, or baseline_comparison.csv
+     was found.
+
+--------------------------------------------------
+CANDIDATE 3 — experiment5/  (this repo's ACTUAL "Experiment 5")
+--------------------------------------------------
+Per experiment5/README.md: "Anchor Stability vs Supply Voltage" — studies
+how PUF BER + RF-fingerprint confidence degrade as supply voltage drops,
+and derives FULL/NORMAL/LIGHT authentication thresholds from a voltage
+sweep. Calls into experiment1 (PUF) and experiment3 (RF CNN confidence);
+never reimplements them.
+
+Files: experiment5/{capture,analyzer,thresholds,config,models,plots,
+report,cli,utils}.py, experiment5/results/{measurements.csv, summary.csv,
+summary.md/.html/.tex, thresholds.json, node1/, plots/, raw/}.
+
+THIS PACKAGE HAS NOTHING TO DO WITH Lyapunov queues, a V parameter,
+battery/brownout modeling, or RF-spoofing/PUF-cloning/energy-manipulation
+attacks. It is a real, separate, already-executed study (see its own
+results/ directory), but it is not the simulation this audit brief
+describes.
+
+--------------------------------------------------
+NOTE ON THE "results_E5" / "E5" NAMING
+--------------------------------------------------
+No directory named "results_E5" exists anywhere in the repository. No file
+named energy_trace.csv, simulation_results.csv, baseline_results.csv,
+lyapunov_sweep.csv, battery_trace.csv, utility_trace.csv, or
+attack_results.csv exists anywhere in the repository (grep by exact
+filename, repo-wide, zero hits). The "Gate G1/G2/G3/G4" terminology in the
+brief also does not appear anywhere in this repo's pre-existing code or
+docs — the only occurrences of "Gate G3" in this whole repository are in
+experiment3/e3_paper_pipeline.py and its generated report, both authored
+in this same conversation earlier today, not a pre-existing EH-CLAP
+architecture concept.

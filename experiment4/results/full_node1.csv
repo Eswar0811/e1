@@ -1479,68 +1479,68 @@ TX done -- relayed reply, resuming RX
 uplink: 57 bytes, rssi=-28 snr=12
 Message : <57 bytes>
 
---- EH-CLAP Parsed Packet ---
-Node ID   : NODE01
-Seq       : 448
-Voltage   : 4.872000217437744
-Current   : 0.008899999782443047
-Device ID : F890769E9EF0
-Auth Mode : FULL
-Status    : OK
-Decision  : ACK (OK_FULL)
-RSSI      : -28
-SNR       : 12
-Recv Time : 2026-07-29T09:55:55
-Latency   : 0.004 ms
-------------------------------
+    --- EH-CLAP Parsed Packet ---
+    Node ID   : NODE01
+    Seq       : 448
+    Voltage   : 4.872000217437744
+    Current   : 0.008899999782443047
+    Device ID : F890769E9EF0
+    Auth Mode : FULL
+    Status    : OK
+    Decision  : ACK (OK_FULL)
+    RSSI      : -28
+    SNR       : 12
+    Recv Time : 2026-07-29T09:55:55
+    Latency   : 0.004 ms
+    ------------------------------
 
-Fog -> Gateway: ACK,NODE01,448,OK_FULL
-downlink: ACK,NODE01,448,OK_FULL
-TX done -- relayed reply, resuming RX
-uplink: 57 bytes, rssi=-28 snr=12
-Message : <57 bytes>
+    Fog -> Gateway: ACK,NODE01,448,OK_FULL
+    downlink: ACK,NODE01,448,OK_FULL
+    TX done -- relayed reply, resuming RX
+    uplink: 57 bytes, rssi=-28 snr=12
+    Message : <57 bytes>
 
---- EH-CLAP Parsed Packet ---
-Node ID   : NODE01
-Seq       : 449
-Voltage   : 4.868000030517578
-Current   : 0.008700000122189522
-Device ID : F890769E9EF0
-Auth Mode : FULL
-Status    : OK
-Decision  : ACK (OK_FULL)
-RSSI      : -28
-SNR       : 12
-Recv Time : 2026-07-29T09:56:00
-Latency   : 0.004 ms
-------------------------------
+    --- EH-CLAP Parsed Packet ---
+    Node ID   : NODE01
+    Seq       : 449
+    Voltage   : 4.868000030517578
+    Current   : 0.008700000122189522
+    Device ID : F890769E9EF0
+    Auth Mode : FULL
+    Status    : OK
+    Decision  : ACK (OK_FULL)
+    RSSI      : -28
+    SNR       : 12
+    Recv Time : 2026-07-29T09:56:00
+    Latency   : 0.004 ms
+    ------------------------------
 
-Fog -> Gateway: ACK,NODE01,449,OK_FULL
-downlink: ACK,NODE01,449,OK_FULL
-TX done -- relayed reply, resuming RX
-uplink: 57 bytes, rssi=-28 snr=12
-Message : <57 bytes>
+    Fog -> Gateway: ACK,NODE01,449,OK_FULL
+    downlink: ACK,NODE01,449,OK_FULL
+    TX done -- relayed reply, resuming RX
+    uplink: 57 bytes, rssi=-28 snr=12
+    Message : <57 bytes>
 
---- EH-CLAP Parsed Packet ---
-Node ID   : NODE01
-Seq       : 450
-Voltage   : 4.868000030517578
-Current   : 0.008999999612569809
-Device ID : F890769E9EF0
-Auth Mode : FULL
-Status    : OK
-Decision  : ACK (OK_FULL)
-RSSI      : -28
-SNR       : 12
-Recv Time : 2026-07-29T09:56:05
-Latency   : 0.004 ms
-------------------------------
+    --- EH-CLAP Parsed Packet ---
+    Node ID   : NODE01
+    Seq       : 450
+    Voltage   : 4.868000030517578
+    Current   : 0.008999999612569809
+    Device ID : F890769E9EF0
+    Auth Mode : FULL
+    Status    : OK
+    Decision  : ACK (OK_FULL)
+    RSSI      : -28
+    SNR       : 12
+    Recv Time : 2026-07-29T09:56:05
+    Latency   : 0.004 ms
+    ------------------------------
 
-Fog -> Gateway: ACK,NODE01,450,OK_FULL
-downlink: ACK,NODE01,450,OK_FULL
-TX done -- relayed reply, resuming RX
-uplink: 57 bytes, rssi=-28 snr=12
-Message : <57 bytes>
+    Fog -> Gateway: ACK,NODE01,450,OK_FULL
+    downlink: ACK,NODE01,450,OK_FULL
+    TX done -- relayed reply, resuming RX
+    uplink: 57 bytes, rssi=-28 snr=12
+    Message : <57 bytes>
 
 --- EH-CLAP Parsed Packet ---
 Node ID   : NODE01

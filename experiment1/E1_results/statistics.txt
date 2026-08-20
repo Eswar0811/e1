@@ -1,0 +1,38 @@
+E1 SRAM-PUF Statistical Summary
+========================================
+
+NODE01:
+  Mean BER:       5.4980%
+  Median BER:     5.5054%
+  Std BER:        0.2675%
+  Min BER:        4.8340%
+  Max BER:        6.1279%
+  95% CI:         [5.4220%, 5.5741%]
+  Reliability:    94.5020%
+
+NODE02:
+  Mean BER:       5.3314%
+  Median BER:     5.3467%
+  Std BER:        0.2805%
+  Min BER:        4.6875%
+  Max BER:        5.8350%
+  95% CI:         [5.2500%, 5.4129%]
+  Reliability:    94.6686%
+
+NODE03:
+  Mean BER:       5.4175%
+  Median BER:     5.3711%
+  Std BER:        0.2754%
+  Min BER:        4.8828%
+  Max BER:        6.0547%
+  95% CI:         [5.3401%, 5.4950%]
+  Reliability:    94.5825%
+
+Inter-device Hamming distance:
+  Mean HD:  50.1139%
+  Std HD:   0.5158%
+
+Overall:
+  Average Intra BER:    5.4168%
+  Average Reliability:  94.5832%
+  Average Inter HD:     50.1139%

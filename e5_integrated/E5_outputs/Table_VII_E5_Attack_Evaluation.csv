@@ -1,0 +1,4 @@
+Attack,Attempts,Success,Detection Rate
+RF Spoofing,1000,10,0.99
+PUF Cloning,1000,0,1.0
+Energy Manipulation,1000,39,0.961

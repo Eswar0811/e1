@@ -61,6 +61,7 @@ void exp4_decode_ack(const uint8_t *frame, size_t frame_len, const char **ack_na
     (void)packet_type_name; // kept for future use / debugging by name
 }
 
+#if EXP4_DISPLAY_HAS_OLED
 void exp4_oled_splash(SSD1306Wire *oled, const char *line1, const char *line2) {
     oled->clear();
     oled->setFont(ArialMT_Plain_10);
@@ -81,6 +82,7 @@ void exp4_oled_update(SSD1306Wire *oled, const Exp4DisplayInfo &info) {
     oled->drawString(0, 48, String(info.ack_valid ? info.ack_nack : "N/A") + " " + String(info.ack_valid ? info.decision : ""));
     oled->display();
 }
+#endif
 
 void exp4_print_console_block(const Exp4DisplayInfo &info) {
     Serial.println("=========================");

@@ -1,0 +1,50 @@
+{
+  "dataset": "LoRa_RFFI (Shen, Zhang & Marshall, IEEE DataPort 2022, DOI 10.21227/qqt4-kz19)",
+  "n_devices": 30,
+  "n_train": 15000,
+  "n_test": 12000,
+  "cnn": {
+    "architecture": "3-conv-layer lightweight CNN on channel-independent spectrograms",
+    "epochs": 15,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "accuracy_mean": 0.08197222222222221,
+    "accuracy_std": 0.04038932828738517,
+    "auroc_macro_mean": 0.7806963769157088,
+    "auroc_macro_std": 0.0859482839289447,
+    "ece_mean": 0.4609300629331006,
+    "ece_std": 0.05942423775740316,
+    "mce_primary_run": 0.7489925578292389,
+    "brier_primary_run": 1.151899172120198
+  },
+  "cfo_baseline": {
+    "classifier": "RandomForest(n_estimators=200) on dataset-provided per-packet CFO (Hz)",
+    "feature_note": "own re-derivation from stored IQ found no recoverable device-dependent CFO (see cfo_recoverability_investigation below) -- dataset-provided CFO field used instead",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "accuracy_mean": 0.30325,
+    "accuracy_std": 0.0,
+    "auroc_macro_mean": 0.7400527610153257,
+    "auroc_macro_std": 0.0005168255718315132
+  },
+  "cfo_vs_cnn_statistical_test": {
+    "method": "Exact McNemar's test (binomial test on discordant pairs), paired on seed-0 test-set predictions",
+    "n_discordant_pairs": 4581,
+    "n10_cnn_correct_cfo_wrong": 1120,
+    "n01_cfo_correct_cnn_wrong": 3461,
+    "p_value": 1.4046384366784827e-274
+  },
+  "cfo_recoverability_investigation": {
+    "n_probe_packets": 450,
+    "mean_dechirp_peak_to_mean_ratio": 232.4301466772708,
+    "corr_own_estimate_vs_dataset_cfo": -0.04130372447011046,
+    "between_device_span_hz_dataset_cfo": 2666.405066081765,
+    "between_device_span_hz_own_estimate": 36.62109375
+  }
+}

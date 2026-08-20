@@ -41,6 +41,8 @@ experiment3/runs/
 experiment3/*.iq
 experiment3/node*_dataset/
 
+ehclap_results/E3_REAL_RF_CAPTURE/raw/*.iq
+
 authentication/data/
 
 .pytest_cache/

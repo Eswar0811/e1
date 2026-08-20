@@ -1,0 +1,4 @@
+attack,attempts,successful,success_rate,detection_rate,basis
+RF Spoofing,1000,10,0.01,0.99,1 - E3 AUROC (0.9922) = 0.0078 per-trial success probability
+PUF Cloning,1000,0,0.0,1.0,"P(Binomial(4096, inter-device HD=0.5011) <= 222 bits [E1 intra-device BER tolerance=0.0542]) = 0.000e+00"
+Energy Manipulation,1000,39,0.039,0.961,forged report caught if |delta| > 2% sensor-noise tolerance vs. true internal state

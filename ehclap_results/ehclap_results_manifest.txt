@@ -1,0 +1,450 @@
+EH-CLAP RESULTS ARCHIVE MANIFEST
+============================================================
+Total files: 89
+Total size: 2,823,952,590 bytes
+
+path: EHCLAP_FINAL_SUMMARY.md
+size_bytes: 5830
+sha256: 9a8b9041688fb8ca5dee0acc004eaf0ae96cff9937ad57a1edbc39a89a27de36
+description: Cross-experiment narrative summary
+
+path: README.md
+size_bytes: 6704
+sha256: 99d53fcba7976e4b60dcb41934d048cf1d435cc5a985d44956101892cdbd5660
+description: Archive navigation / source-mapping guide
+
+path: experiment_status.csv
+size_bytes: 265
+sha256: 8fae47adcb35cbe0c79cc16caeb6da67d7d7ac40b68395ac722c882aa6444c5c
+description: One-row-per-experiment status table
+
+path: E1_SRAM_PUF/E1_SRAM_PUF_Report.md
+size_bytes: 1570
+sha256: 3d87fd7a7f2e64c3773f6b34715ad436e4522c0734d6a0a7fe55c43dc91db2e4
+description: Experiment report
+
+path: E1_SRAM_PUF/E1_summary.json
+size_bytes: 998
+sha256: 739715a3a286a5e5a298003cfffdf54fbb4269812ae9e02043d687a9a5f3e40f
+description: Machine-readable per-experiment summary
+
+path: E1_SRAM_PUF/analysis/boot_summary.csv
+size_bytes: 259
+sha256: d98a6f339c4d54e78b8091c0813d929af0d179d9c4e107bd1c2cf119b40b8bde
+description: Derived analysis/results table
+
+path: E1_SRAM_PUF/analysis/inter_device_HD.csv
+size_bytes: 108
+sha256: b45ef4b773466b4d1385e47dc999cb2e5e6fb30314d15ffb8d6f2ef54c635da0
+description: Derived analysis/results table
+
+path: E1_SRAM_PUF/analysis/intra_device_BER.csv
+size_bytes: 3623
+sha256: 0362cf6c449ef1a4e3ff7b47dbe5fafc09b683bd7c6ff3d064bacb2f27ddac43
+description: Derived analysis/results table
+
+path: E1_SRAM_PUF/analysis/statistics.txt
+size_bytes: 863
+sha256: 0e93c32a903270fd4846026bb70206111ebc2b1b9687ef04796ae1c9f75285a9
+description: Derived analysis/results table
+
+path: E1_SRAM_PUF/plots/ber_distribution.png
+size_bytes: 23662
+sha256: d6eb857dc8dad210f821aa9d7e59e176564e5eba09d7e07a04efd82dfc6879f0
+description: Generated figure
+
+path: E1_SRAM_PUF/plots/ber_over_boot_index.png
+size_bytes: 72796
+sha256: 6dad6b6215d669d4857de9558f31c979938c9d41332572687bbc775a1c4a5689
+description: Generated figure
+
+path: E1_SRAM_PUF/plots/hamming_distance.png
+size_bytes: 29056
+sha256: b60954df7efec27139d6f15399a44c58298925ffd89c8244237ee37f62eb4c2e
+description: Generated figure
+
+path: E1_SRAM_PUF/plots/reliability.png
+size_bytes: 21292
+sha256: de42501c8f082acb037dbc5b49761bbf8a3322b25e24ee8843077ecf695d112c
+description: Generated figure
+
+path: E1_SRAM_PUF/raw/node1_boot.csv
+size_bytes: 89417
+sha256: 3ff4d872972701fb493ebfb86d91f28f351ec4d9740e3ec17f8804498ee70661
+description: Raw captured data (unmodified source measurement)
+
+path: E1_SRAM_PUF/raw/node2_boot.csv
+size_bytes: 85545
+sha256: 503b7fdeb44f08010216a1de07e4d9619c69120aa2bf36ea7a9c1685250f5395
+description: Raw captured data (unmodified source measurement)
+
+path: E1_SRAM_PUF/raw/node3_boot.csv
+size_bytes: 90792
+sha256: c26d812a63a41b6798166704957191687a151f02840135a5bacf406ce87570a1
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/E2_Energy_Measurement_Report.md
+size_bytes: 5008
+sha256: 2624d573c78e197dd3f3d2fb55f66d71d6591c769c9c405c1cd754aa1fbc59b3
+description: Experiment report
+
+path: E2_ENERGY_MEASUREMENT/E2_summary.json
+size_bytes: 1163
+sha256: b341b196554d0335ab17a02447d0512cb85392a96df58179b1233350006f64dd
+description: Machine-readable per-experiment summary
+
+path: E2_ENERGY_MEASUREMENT/analysis/E2_file_validation_report.csv
+size_bytes: 1018
+sha256: d003a202a3b1f5ecdb155a696ed3e21cf14f85a11bd4c04dcabc8365b4afdd24
+description: Derived analysis/results table
+
+path: E2_ENERGY_MEASUREMENT/analysis/E2_model_comparison.csv
+size_bytes: 605
+sha256: c0588e6a72bc7a734f0ca93edaba3ca37799f14cc4ac946aefc54897c58a4241
+description: Derived analysis/results table
+
+path: E2_ENERGY_MEASUREMENT/analysis/E2_node_energy_results.csv
+size_bytes: 2022
+sha256: 776f79255928b5772867853a597569d200a5899ebdccc442bbd71703500aca5e
+description: Derived analysis/results table
+
+path: E2_ENERGY_MEASUREMENT/analysis/E2_summary_statistics.csv
+size_bytes: 429
+sha256: 31372ff55ab7d5d807bdb9a47371faa308b9525babe0a1e29fa67bb9b27e22a0
+description: Derived analysis/results table
+
+path: E2_ENERGY_MEASUREMENT/analysis/Table_VIII_E2_Energy_Measurement.csv
+size_bytes: 394
+sha256: 73066e0c692c4e071202e340107bbb85ab00ee87be69f89055878d1eac15a243
+description: Derived analysis/results table
+
+path: E2_ENERGY_MEASUREMENT/plots/current_waveform_ascon.png
+size_bytes: 216785
+sha256: a3d5231d56b41017a19ef30c049835d41cff42f5996c2286d3961034a11db6ba
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/plots/current_waveform_ecdh.png
+size_bytes: 188328
+sha256: 21ea8419d731809f7ceb443a71b523862f9532eebb82aa0921cdd28949e75aca
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/plots/current_waveform_idle.png
+size_bytes: 130043
+sha256: 57adab17ba3ac5e5a673ac913aa37b35f3706ed4b64acd2080f3eba1ce8c7666
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/plots/current_waveform_puf.png
+size_bytes: 161252
+sha256: 120028c793deb50c788577516bcb666d8ebcdea317dd4f6e17f55c2e31755f6c
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/plots/energy_comparison_bar.png
+size_bytes: 26342
+sha256: 05190d0a1a44a9c2541a8722aeb382e4564ede042c07a7b592a8e0fc661ea60d
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/plots/node_variation.png
+size_bytes: 33997
+sha256: dcc5c6991616cd9d4240394d18778a41f87249fcff82416707399aa880c74c48
+description: Generated figure
+
+path: E2_ENERGY_MEASUREMENT/raw/node1_ascon.csv
+size_bytes: 66899
+sha256: a23e9fcc60e80d8b79e086c6940a87bb6b2c220f5a2af86c3e0f4c3add027ec3
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node1_ecdh.csv
+size_bytes: 17976
+sha256: 3dcebb3bae8023b140967c676c6a216cf9333beb708092d00546bd1e6e1d9b77
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node1_idle.csv
+size_bytes: 64781
+sha256: 7d995f7b751a3159b13fe8b5503001ef8965025f1ed568f716f9c1beff2836cd
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node1_puf.csv
+size_bytes: 65448
+sha256: f5b442a0d6d1616d74623ac6040223c806c1ef75fdae5da4ba4ee5defccd6750
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node2_ascon.csv
+size_bytes: 69856
+sha256: f8a9fc50d23c865821c4c9e47534d0d1cc6424b47753dcf084154dc504633e7e
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node2_ecdh.csv
+size_bytes: 9853
+sha256: c742647d3c58e0661015805dc9cda44cb2f3361c951a023706fe9c3ee677ed7a
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node2_idle.csv
+size_bytes: 49889
+sha256: 99a1dc3ea4473d01ce17e307f8586990d16c082ab105550573f7b9e0c0dca31f
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node2_puf.csv
+size_bytes: 37619
+sha256: fbc392f9abb64f42a06d8096beab1daa41b085f6367e8ae12cf7984fbff59cb8
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node3_ascon.csv
+size_bytes: 69214
+sha256: 4ad0766cf5c9d9e8501ddcec80449b06e58e47246bca950765092ef3d9b64e2b
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node3_ecdh.csv
+size_bytes: 9625
+sha256: e662379e057a31c44880b4d06bdbcef243f5d8c05bb7b73e5ffd8fe96f146eb2
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node3_idle.csv
+size_bytes: 64600
+sha256: 7aa4fa7d43d77bf8fe185863fb319af93a1f637b73841c54b534bf9a22e7cbfe
+description: Raw captured data (unmodified source measurement)
+
+path: E2_ENERGY_MEASUREMENT/raw/node3_puf.csv
+size_bytes: 59501
+sha256: 609c12879eb969eb1ffccaef7ef1cba6b90f3d2e9f068ad153a0d7d8b9e99d68
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/E3_RF_Capture_Report.md
+size_bytes: 7445
+sha256: 2f236b87af0085de16cea30e4ffaa777e44b9ac5a454e7636773569191716e5d
+description: Experiment report
+
+path: E3_REAL_RF_CAPTURE/E3_summary.json
+size_bytes: 972
+sha256: 7c4ba34f84ae196103515e492f1625ebcf00cc0de09ecc813b55ecf119a053d9
+description: Machine-readable per-experiment summary
+
+path: E3_REAL_RF_CAPTURE/plots/PCA.png
+size_bytes: 83455
+sha256: 73d777e6602b82c396dc914be3e7eb63450223f19eaf3f38256bdce4140c27ff
+description: Generated figure
+
+path: E3_REAL_RF_CAPTURE/plots/ROC_curve.png
+size_bytes: 54594
+sha256: 8f4d2ad7dcc876be946beb7fb7731009ff8bac0a8ca3be1b774efc90aad6e220
+description: Generated figure
+
+path: E3_REAL_RF_CAPTURE/plots/TSNE.png
+size_bytes: 107270
+sha256: fd2c9b67f63a3736dbd41769416d09f90ac135c3570893c0eb4c4853a867229d
+description: Generated figure
+
+path: E3_REAL_RF_CAPTURE/plots/confusion_matrix.png
+size_bytes: 29868
+sha256: aa6ee3e4a5db1988b5d8231bf61bb8d951879e50169b4e8c8db877a8963c3bc7
+description: Generated figure
+
+path: E3_REAL_RF_CAPTURE/plots/spectrogram_examples.png
+size_bytes: 271118
+sha256: ca18a2cd59daa17c08edc3edc54a76b5cace9f3785df7a6f0afe707d658c61cf
+description: Generated figure
+
+path: E3_REAL_RF_CAPTURE/processed/E3_AUROC.csv
+size_bytes: 91
+sha256: 68cc6b776e6ec60b8144ecb1e141c1d85671cd4633cb0977bbb6bb969898b14f
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/E3_dataset_validation.csv
+size_bytes: 634
+sha256: 7c450a4431f7ca53d57ceccd7fd52025b02b73ae66e7c0562426ac41f070b1ca
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/E3_features.csv
+size_bytes: 66470
+sha256: 24eadc7c04f353ee31c7af7e36d637799b7234472ae6dede2e23a124f67936a0
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/E3_metrics.csv
+size_bytes: 923
+sha256: a656dcf2b48ce7d657385b62660f8dc55da6853c34916813eb544f1daa576d99
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/Table_E3_RF_Fingerprint.csv
+size_bytes: 236
+sha256: 75205e3ed976fc180d66e0b454a13053d6e42d11b441f8c3091842f4ab9b51ec
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/test_features.csv
+size_bytes: 20076
+sha256: 0175e8291505d9b50b88829674428584be54f30f8a44a4b3f2f6021b207b241e
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/processed/train_features.csv
+size_bytes: 46482
+sha256: 1bb194c412405c559f0ea56f426f46df00147c9fc68570499c1b76c42783480a
+description: Derived analysis/results table
+
+path: E3_REAL_RF_CAPTURE/raw/node1.iq
+size_bytes: 1003749376
+sha256: 337034dcb3c453c8348c24e840efde5ef5617187fe4296e8d0bbc813e58bd2fc
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/raw/node1_tx.csv
+size_bytes: 11384
+sha256: 0f90b1d8e9fbd3e8f946cfa4411cd60e779d411ca2a93d12e87f5991e9b16386
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/raw/node2.iq
+size_bytes: 771489792
+sha256: ff0f2f7caad0d4c112fd988a336d3edc0ffcc9c2ed9fbbeb3527ca3061c2f96e
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/raw/node2_tx.csv
+size_bytes: 19596
+sha256: 1d13c6678c4b356fa996bd7102a1bb5e6374e2872a87afe032ca14c14e913dee
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/raw/node3.iq
+size_bytes: 1045168128
+sha256: c9b3c0627361251bd0285c751bded276f2c144ac8c95854c35cb26ecaf2b6bf1
+description: Raw captured data (unmodified source measurement)
+
+path: E3_REAL_RF_CAPTURE/raw/node3_tx.csv
+size_bytes: 14285
+sha256: 239ed075599b358a61e435ab1b94831e86dc7f9509a3d3efae495aeba4f54ad9
+description: Raw captured data (unmodified source measurement)
+
+path: E4_PUBLIC_RF_DATASET/E4_RF_Public_Dataset_Report.md
+size_bytes: 6412
+sha256: 5924c01ad1e7da0a74b76d6b87ca85b82df515a79867bd78cf94c82e0acc9038
+description: Experiment report
+
+path: E4_PUBLIC_RF_DATASET/E4_summary.json
+size_bytes: 1759
+sha256: a856db38a227bfbaa865a0fd319c16b3c2b0e868656ca04bc84c11f87f030a49
+description: Machine-readable per-experiment summary
+
+path: E4_PUBLIC_RF_DATASET/calibration_results.csv
+size_bytes: 1282
+sha256: 7ea3d675d4903016a3f818f5bd311116286c267922227e2e4d1da822bd9dba17
+description: Data table
+
+path: E4_PUBLIC_RF_DATASET/cfo_results.csv
+size_bytes: 485
+sha256: d6a0d28a990d080d14a1ed1b57b4618fc55239192f53e9d24c999227c3645f73
+description: Data table
+
+path: E4_PUBLIC_RF_DATASET/cnn_results.csv
+size_bytes: 787
+sha256: 4316ccc483148bc6c011b180dcfe62a2afdd4dfea3060f67a7485b8404a073b6
+description: Data table
+
+path: E4_PUBLIC_RF_DATASET/dataset_description.md
+size_bytes: 7207
+sha256: 1a62b479bcbcc5e762554dd547043df464618bbb03387cfb9ecd2bd3666d0b92
+description: Documentation
+
+path: E4_PUBLIC_RF_DATASET/plots/ROC_curve.png
+size_bytes: 126194
+sha256: 3718e876404d1b535455299d1d3558decc2cad6812f4e164e57426611ac81f0d
+description: Generated figure
+
+path: E4_PUBLIC_RF_DATASET/plots/accuracy_comparison.png
+size_bytes: 31993
+sha256: 3b85af4b5f4d13ab888daa61eb4f3b44c3543076847eea936966e2da79321f20
+description: Generated figure
+
+path: E4_PUBLIC_RF_DATASET/plots/confusion_matrix.png
+size_bytes: 374617
+sha256: 4439f69c9b6506e247593485f7a5db8c3449567c1e1470b34ba68e23010c4bd9
+description: Generated figure
+
+path: E4_PUBLIC_RF_DATASET/plots/reliability_diagram.png
+size_bytes: 48527
+sha256: dcc737eac2047a3bb4f44e0f0219b168311921e02c7cb0fd6b0bb894895fd77f
+description: Generated figure
+
+path: E5_INTEGRATED_SIMULATION/E5_Audit_Report.md
+size_bytes: 10653
+sha256: cb7d444734a6e76ec0d9d7b1ba62efb3cd3f523eb7f2b614e105d1f3284f1397
+description: Experiment report
+
+path: E5_INTEGRATED_SIMULATION/E5_Integrated_Energy_Security_Report.md
+size_bytes: 7702
+sha256: 6ee841c1d190721a955ce17c6eeafcd89db1a78bfa57cb34fd82bbcb1ebede6c
+description: Experiment report
+
+path: E5_INTEGRATED_SIMULATION/E5_component_map.md
+size_bytes: 5054
+sha256: 074775bf8a9820d762d787c88dd3d4e31096a7fdb25fa4608db6ac0d914f5b2b
+description: Documentation
+
+path: E5_INTEGRATED_SIMULATION/E5_summary.json
+size_bytes: 1973
+sha256: 280d71d7e17209d697249648b685b778a33e400c9805b047e33f96cec64471c5
+description: Machine-readable per-experiment summary
+
+path: E5_INTEGRATED_SIMULATION/inputs/energy_trace.csv
+size_bytes: 56485
+sha256: da2f42d23dd1c6b5388dfe6cedd47e3a6f87a75d4c49ce6ddfac09cece8faca0
+description: Simulation input data
+
+path: E5_INTEGRATED_SIMULATION/outputs/Table_VIII_E5_Lyapunov_Tradeoff.csv
+size_bytes: 849
+sha256: 6237b5825b51e481454a2160901565d0af2394f5d5f93518c29298b2b14ee99f
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/Table_VII_E5_Attack_Evaluation.csv
+size_bytes: 121
+sha256: 2bb72b6529b71c28626a3c9bc8499955575c0143eddd33d0cfd01b338e6b419d
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/Table_VI_E5_System_Performance.csv
+size_bytes: 302
+sha256: b3b3b9b6141c22bdc3cf9999cfb3c185f3804396657690c9c2e1ba2d79923793
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/attack_results.csv
+size_bytes: 410
+sha256: 9df6c7d25e582177ffcee6f063996a62bf81627f8fff945234c15d19c9cc93da
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/baseline_comparison.csv
+size_bytes: 463
+sha256: 7bd868acfa8a5fa806117809fef853d1c0ceb2e0f8631cc7504f382d97aba3c9
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/battery_trace.csv
+size_bytes: 144876
+sha256: d7c01cdc6ae04e05f34bb84c30f9592fe99a7d5aebaf5546708621c1aef7c0dd
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/energy_costs.json
+size_bytes: 230
+sha256: dad3fc4089a12b229590c164f35ec072d0ce12ccb666aac8ade2dcf2d760ab40
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/lyapunov_sweep.csv
+size_bytes: 849
+sha256: 6237b5825b51e481454a2160901565d0af2394f5d5f93518c29298b2b14ee99f
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/plots/attack_detection.png
+size_bytes: 28097
+sha256: 488609d3b83631c133b6f8d353215a861e3a13235518ab35878d77333ae2fb5a
+description: Generated figure
+
+path: E5_INTEGRATED_SIMULATION/plots/authentication_distribution.png
+size_bytes: 24907
+sha256: 427c399fd798a960e58f082f6037577efece0891502cc5d8e21652828f02dae4
+description: Generated figure
+
+path: E5_INTEGRATED_SIMULATION/plots/battery_trace.png
+size_bytes: 51852
+sha256: 46e61c8a2fa726403c8725cbe3d73761fc2bc4d42b3bb40303469dab01a7be61
+description: Generated figure
+
+path: E5_INTEGRATED_SIMULATION/plots/lyapunov_V_sweep.png
+size_bytes: 44743
+sha256: ab3018fe1942ff0b1747e685f9801e66432d65d00e757d3f1b7e2981e4456513
+description: Generated figure
+
+path: E5_INTEGRATED_SIMULATION/plots/security_energy_tradeoff.png
+size_bytes: 46139
+sha256: 88efe4e7caf652bcd5fd1fe391eb59a9fe8caa95432b9f57712dbb9afe6bf294
+description: Generated figure
+

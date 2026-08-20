@@ -1,0 +1,4 @@
+device,csv_file,num_packets_logged,malformed_rows_dropped,capture_session_restarts,device_ids_in_csv,iq_file,iq_file_size_bytes,iq_samples,iq_byte_alignment_ok,sample_rate_hz,frequency_hz,bandwidth_hz,spreading_factor,coding_rate,tx_power_dbm,segments_extracted,status
+NODE01,node1_tx.csv,179,0,0,F890769E9EF0,node1.iq,1003749376,501874688,True,2000000.0,865000000.0,125000.0,7,4/5,5,242,OK
+NODE02,node2_tx.csv,294,1,1,90113A04A7AC,node2.iq,771489792,385744896,True,2000000.0,865000000.0,125000.0,7,4/5,5,175,OK
+NODE03,node3_tx.csv,224,0,0,FC25769E9EF0,node3.iq,1045168128,522584064,True,2000000.0,865000000.0,125000.0,7,4/5,5,230,OK

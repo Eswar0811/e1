@@ -1,0 +1,10 @@
+Metric,Value
+Total brownouts (primary V),0.0
+Mean battery reserve (J),2.7792
+Minimum battery reserve (J),1.6847
+Final battery reserve (J),1.6926
+Average security utility,0.7829
+Average authentication level (1-3),2.5778
+Total energy consumed (J),19.7039
+Total harvested energy (J),15842.808
+Best V,0.01

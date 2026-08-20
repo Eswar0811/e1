@@ -1,0 +1,4 @@
+node,device_id,num_boots,sram_bits,duplicate_device_ids,inconsistent_bit_length,bad_crc_count,insufficient_captures
+NODE01,FC25769E9EF0,51,4096,False,False,0,False
+NODE02,90113A04A7AC,49,4096,False,False,0,True
+NODE03,F890769E9EF0,52,4096,False,False,0,False

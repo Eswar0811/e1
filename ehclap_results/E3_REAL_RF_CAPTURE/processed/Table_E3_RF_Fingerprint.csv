@@ -1,0 +1,10 @@
+Metric,Value
+Number of devices,3
+Total packets,647
+Feature type,RF physical features (CFO/phase-error/IQ-imbalance/amplitude/frequency)
+Classifier,RandomForest
+Accuracy,0.9744
+Precision,0.9748
+Recall,0.9717
+F1-score,0.9731
+AUROC,0.9922

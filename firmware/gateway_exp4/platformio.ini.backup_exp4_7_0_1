@@ -1,0 +1,44 @@
+; PlatformIO Project Configuration File
+;
+;   Build options: build flags, source filter
+;   Upload options: custom upload port, speed and extra flags
+;   Library options: dependencies, extra library storages
+;   Advanced options: extra scripting
+;
+; Please visit documentation for the other options and examples
+; https://docs.platformio.org/page/projectconf.html
+
+[platformio]
+src_dir = .
+
+[env:heltec_wifi_lora_32_V3]
+platform = espressif32
+board = heltec_wifi_lora_32_V3
+framework = arduino
+monitor_speed = 115200
+; Heltec's radio driver .c files (sx126x.c etc.) are never #include-d anywhere,
+; so the default "chain" LDF (which only compiles files reachable by following
+; #include statements) silently drops them -- forcing every .c/.cpp under a
+; pulled-in library's src/ to compile, matching what Arduino IDE always does.
+; Same requirement as firmware/sender_exp4/platformio.ini.
+lib_ldf_mode = deep+
+extra_scripts = pre:disable_gps_stub.py
+lib_deps =
+	https://github.com/HelTecAutomation/Heltec_ESP32.git
+	adafruit/Adafruit GFX Library@^1.12.6
+build_flags =
+	-DGIT_HASH=\"pio-build\"
+	-DWIFI_LORA_32_V3
+	-DRADIO_CHIP_SX1262
+; radio/radio.c pulls in ESP-IDF's driver/rtc_io.h before driver/gpio.h (the
+; header that actually #defines GPIO_PIN_COUNT) -- a header-order gap in this
+; vendor library against the newer ESP-IDF this Arduino core ships with.
+	-DGPIO_PIN_COUNT=SOC_GPIO_PIN_COUNT
+	-DHELTEC_BOARD=30
+	-DSLOW_CLK_TPYE=0
+	-DLoRaWAN_DEBUG_LEVEL=0
+; "Heltec ESP32 Dev-Boards" ships Mcu/Radio as a precompiled per-chip archive
+; (library.properties: precompiled=true, ldflags=-llorawan) -- PlatformIO's
+; LDF doesn't auto-apply that Arduino-IDE-only convention, so link it in by hand.
+	"-L$PROJECT_DIR/.pio/libdeps/heltec_wifi_lora_32_V3/Heltec ESP32 Dev-Boards/src/esp32s3"
+	-llorawan

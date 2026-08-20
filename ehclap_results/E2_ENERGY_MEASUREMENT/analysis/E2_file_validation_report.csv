@@ -1,0 +1,13 @@
+node,operation,file_name,num_samples,duration_seconds,total_raw_lines,dropped_non_data_lines,spike_samples_removed,missing_values,duplicate_timestamps,non_monotonic_timestamps,status
+NODE01,Idle,node1_idle.csv,940,12.021,952,12,0,0,0,0,OK
+NODE02,Idle,node2_idle.csv,723,9.296,735,12,0,0,0,0,OK
+NODE03,Idle,node3_idle.csv,937,12.05,950,13,0,0,0,0,OK
+NODE01,SRAM-PUF verification,node1_puf.csv,1000,6.272,1025,25,0,0,0,0,OK
+NODE02,SRAM-PUF verification,node2_puf.csv,570,3.587,583,13,0,0,0,0,OK
+NODE03,SRAM-PUF verification,node3_puf.csv,906,5.716,919,13,0,0,0,0,OK
+NODE01,ASCON-128 encrypt+tag,node1_ascon.csv,957,12.55,969,12,0,0,0,0,OK
+NODE02,ASCON-128 encrypt+tag,node2_ascon.csv,1000,13.118,1025,25,0,0,0,0,OK
+NODE03,ASCON-128 encrypt+tag,node3_ascon.csv,993,13.027,1005,12,0,0,0,0,OK
+NODE01,ECDH-P256 key agreement,node1_ecdh.csv,227,2881.932,246,15,4,0,0,1,OK
+NODE02,ECDH-P256 key agreement,node2_ecdh.csv,130,2881.932,132,2,0,0,0,0,OK
+NODE03,ECDH-P256 key agreement,node3_ecdh.csv,119,2636.886,145,26,0,0,0,0,OK
