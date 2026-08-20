@@ -70,13 +70,20 @@ for this integrated simulation.
 
 ## 6. Irradiance input
 
-- **Found in this audit**: `/Users/srivishvaeswarvelliangiri/Downloads/
-  POWER_Point_Hourly_20250101_20251231_013d08N_080d27E_LST.csv` — genuine
-  NASA POWER Source Native Resolution Hourly Data, `ALLSKY_SFC_SW_DWN`
-  (Wh/m^2), lat 13.08, lon 80.27, full year 2025, 8,760 hourly rows. This
-  is real NASA POWER data (not present anywhere inside the repo itself —
-  the repo's own checked-in irradiance files are explicitly self-labeled
-  samples, per the prior audit).
+- **Found in this audit**: originally sourced from a NASA POWER export sitting
+  in one contributor's local `~/Downloads` — genuine NASA POWER Source Native
+  Resolution Hourly Data, `ALLSKY_SFC_SW_DWN` (Wh/m^2), lat 13.08, lon 80.27,
+  full year 2025, 8,760 hourly rows. This is real NASA POWER data (not present
+  anywhere inside the repo itself at the time of that audit — the repo's own
+  checked-in irradiance files are explicitly self-labeled samples, per the
+  prior audit).
+- **Now checked into the repo** at `E5_inputs/nasa_power_raw.csv`
+  (`e5_simulation.py`'s `_NASA_POWER_CSV` constant is a relative path against
+  this file, not an absolute path on one machine) so the simulation is
+  reproducible by anyone who clones the repo. Source: NASA POWER
+  (power.larc.nasa.gov), public domain / free redistribution per NASA POWER's
+  data-use policy; the file's own 9-line header records the exact query
+  (location, date range, parameter) it was pulled with.
 - **Used**: 24 real consecutive hourly values (2025-01-01, the first day
   in the file) are extracted and linearly interpolated to 1,440 one-minute
   slots for `E5_inputs/energy_trace.csv`. Interpolation is a standard

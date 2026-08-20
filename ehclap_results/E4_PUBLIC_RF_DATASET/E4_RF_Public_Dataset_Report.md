@@ -35,7 +35,7 @@ LoRa_RFFI (Shen, Zhang & Marshall, IEEE DataPort 2022, DOI 10.21227/qqt4-kz19) -
 | 1 | 0.3033 | 0.2983 | 0.3033 | 0.2756 | 0.7408 |
 | 2 | 0.3033 | 0.2983 | 0.3033 | 0.2756 | 0.7397 |
 
-**CFO-baseline accuracy: 0.3033 +/- 0.0000** (mean +/- std, 3 seeds). Chance level for 30 classes is 0.0333 -- the CFO baseline is well above chance from a single scalar feature, but far below the CNN.
+**CFO-baseline accuracy: 0.3033 +/- 0.0000** (mean +/- std, 3 seeds). Chance level for 30 classes is 0.0333 -- the CFO baseline is well above chance from a single scalar feature, and in fact substantially outperforms the CNN (0.3033 vs. 0.0820).
 
 ### Calibration (CNN, primary run seed 0)
 
@@ -43,7 +43,7 @@ LoRa_RFFI (Shen, Zhang & Marshall, IEEE DataPort 2022, DOI 10.21227/qqt4-kz19) -
 
 ### CFO vs. CNN statistical comparison
 
-Exact McNemar's test on seed-0 paired test-set predictions: **1120** packets where the CNN was correct and the CFO baseline wrong, **3461** the reverse, **p = 1.405e-274**. This is a statistically significant difference (p < 0.05): the CNN's accuracy advantage over the CFO baseline is not explained by chance on this test set.
+Exact McNemar's test on seed-0 paired test-set predictions: **1120** packets where the CNN was correct and the CFO baseline wrong, **3461** the reverse, **p = 1.405e-274**. This is a statistically significant difference (p < 0.05): the CFO baseline's accuracy advantage over the CNN is not explained by chance on this test set.
 
 ### Plots
 
@@ -54,7 +54,7 @@ Exact McNemar's test on seed-0 paired test-set predictions: **1120** packets whe
 
 ## 5. Discussion
 
-The lightweight CNN substantially outperforms the CFO-only baseline, consistent with the fact that the channel-independent spectrogram captures the full time-frequency structure of each device's hardware impairments (phase noise, IQ imbalance, PA nonlinearity signatures across the whole preamble), whereas the CFO baseline is a single scalar per packet and, per the recoverability investigation above, is only available at all because the dataset separately ships it as metadata -- the raw stored samples have already had their own device-specific carrier offset compensated out as part of the dataset's standard preprocessing. That the CFO baseline still clears chance level indicates real, if modest and coarse-grained, discriminative information in per-device oscillator offsets even after this compensation/rounding; the CNN's large additional margin over it is exactly the kind of comparison this experiment was designed to produce.
+Contrary to the initial expectation that a spectrogram-based CNN would outperform a single-scalar physical-layer feature, the CFO baseline substantially outperforms the lightweight CNN on this dataset (0.3033 vs. 0.0820 mean accuracy; McNemar's test confirms the difference is not a chance effect, p = 1.405e-274). This is best read as a property of the specific CNN trained here rather than a general claim about spectrograms vs. CFO: the network is deliberately small (3 conv layers, ~29,630 parameters), trained for only 15 epochs with a fixed learning rate and no scheduler, no data augmentation, and no train/validation split to check convergence -- while the dataset paper's own baseline CNN is a much deeper ResNet-style extractor trained for 400 epochs with heavy SNR augmentation. Under this training budget, a per-packet CFO scalar -- distilled by the dataset's own preprocessing into one clean number per packet -- carries more directly usable discriminative signal than the CNN can currently extract from the full channel-independent spectrogram. The CNN's poor confidence calibration (ECE = 0.3778, Section 4) is consistent with a model that has not been trained to convergence rather than one that has genuinely saturated its available signal. This result should be read as a finding about training budget and model capacity under the constraints of this evaluation, not as evidence that spectrogram-based features are inherently less informative than CFO.
 
 ## 6. Limitations
 
@@ -62,3 +62,4 @@ The lightweight CNN substantially outperforms the CFO-only baseline, consistent 
 - **CFO baseline is not self-estimated**: as documented above and in `dataset_description.md`, an independent CFO re-estimation was implemented, verified to work mechanically, but found to carry no device-discriminating signal in the *stored* samples -- the classifier therefore consumes the dataset's own provided CFO field rather than a value this pipeline derived from scratch.
 - **Closed-set, single environment**: only the "seen devices" (same 30 devices as training, same residential LOS setup) test split was evaluated; the dataset's rogue-device, cross-environment and cross-hardware-type test files (also recovered from the same repaired archive) were not used and would be needed to assess open-set/channel-robustness generalization.
 - **No GPU/large-batch tuning**: seeds/epochs/architecture were chosen for tractable turnaround per the task brief, not to maximize accuracy.
+- **Training budget likely limits the CNN, not just data**: `e4_paper_pipeline.py` trains for 15 epochs with a flat Adam `lr=1e-3`, no LR scheduler, no early stopping, and no held-out validation split to check convergence. The dataset's own augmented training files (`dataset_training_aug.h5`, `dataset_training_aug_0hz.h5`) were recovered in the repaired archive but not used here (see `dataset_description.md`). A longer, validated run against the augmented data is the natural next step to test whether the CNN can close the gap to the CFO baseline; until that is run, the CFO-outperforms-CNN result above should be read as budget-limited rather than as a ceiling on CNN performance.

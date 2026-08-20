@@ -1,7 +1,7 @@
 EH-CLAP RESULTS ARCHIVE MANIFEST
 ============================================================
-Total files: 89
-Total size: 2,823,952,590 bytes
+Total files: 90
+Total size: 2,824,111,151 bytes
 
 path: EHCLAP_FINAL_SUMMARY.md
 size_bytes: 5830
@@ -309,8 +309,8 @@ sha256: 239ed075599b358a61e435ab1b94831e86dc7f9509a3d3efae495aeba4f54ad9
 description: Raw captured data (unmodified source measurement)
 
 path: E4_PUBLIC_RF_DATASET/E4_RF_Public_Dataset_Report.md
-size_bytes: 6412
-sha256: 5924c01ad1e7da0a74b76d6b87ca85b82df515a79867bd78cf94c82e0acc9038
+size_bytes: 7675
+sha256: 41945609ba094edf9c9de56b3da0a2e80d47ab7eee3c16cbbaee14c1ef5895d3
 description: Experiment report
 
 path: E4_PUBLIC_RF_DATASET/E4_summary.json
@@ -369,8 +369,8 @@ sha256: 6ee841c1d190721a955ce17c6eeafcd89db1a78bfa57cb34fd82bbcb1ebede6c
 description: Experiment report
 
 path: E5_INTEGRATED_SIMULATION/E5_component_map.md
-size_bytes: 5054
-sha256: 074775bf8a9820d762d787c88dd3d4e31096a7fdb25fa4608db6ac0d914f5b2b
+size_bytes: 5552
+sha256: 803077cb458306db6753f188287e92877ac78d2dc7c3b955b40d30e544935efe
 description: Documentation
 
 path: E5_INTEGRATED_SIMULATION/E5_summary.json
@@ -381,6 +381,11 @@ description: Machine-readable per-experiment summary
 path: E5_INTEGRATED_SIMULATION/inputs/energy_trace.csv
 size_bytes: 56485
 sha256: da2f42d23dd1c6b5388dfe6cedd47e3a6f87a75d4c49ce6ddfac09cece8faca0
+description: Simulation input data
+
+path: E5_INTEGRATED_SIMULATION/inputs/nasa_power_raw.csv
+size_bytes: 156800
+sha256: c0ff0b69f6ae4aa7d22b1cc915a50c145accbdfcb2cd72891219a60641228e5f
 description: Simulation input data
 
 path: E5_INTEGRATED_SIMULATION/outputs/Table_VIII_E5_Lyapunov_Tradeoff.csv

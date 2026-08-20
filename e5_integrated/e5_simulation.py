@@ -39,9 +39,7 @@ _E5_INPUTS = _HERE / "E5_inputs"
 _E5_OUTPUTS = _HERE / "E5_outputs"
 _PLOTS_DIR = _E5_OUTPUTS / "plots"
 
-_NASA_POWER_CSV = Path(
-    "/Users/srivishvaeswarvelliangiri/Downloads/POWER_Point_Hourly_20250101_20251231_013d08N_080d27E_LST.csv"
-)
+_NASA_POWER_CSV = _E5_INPUTS / "nasa_power_raw.csv"
 _SIM_DATE = (2025, 1, 1)  # first real day in the NASA POWER file
 
 N_SLOTS = 1440
