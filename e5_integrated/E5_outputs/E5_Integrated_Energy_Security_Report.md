@@ -49,14 +49,14 @@ Virtual queue `Q(t+1) = max(0, Q(t) + queue_weight*(energy_target_soc - soc(t)))
 
 ### V sweep
 
-| V | Avg utility | Avg auth level | Energy (J) | Min reserve (J) | Brownouts | Mean Q(t) | Max Q(t) |
-|---|---|---|---|---|---|---|---|
-| 0.01 | 0.7829 | 2.578 | 19.7039 | 1.6847 | 0 | 3.41 | 16.34 |
-| 0.03 | 0.7789 | 2.570 | 19.4439 | 1.5429 | 0 | 6.05 | 27.92 |
-| 0.075 | 0.7743 | 2.561 | 19.1366 | 1.3538 | 0 | 9.70 | 43.04 |
-| 0.15 | 0.7696 | 2.552 | 18.8294 | 1.1411 | 0 | 13.98 | 59.60 |
-| 0.3 | 0.7646 | 2.542 | 18.4984 | 0.8338 | 0 | 20.39 | 82.67 |
-| 0.6 | 0.7693 | 2.551 | 18.8057 | 0.8338 | 0 | 20.39 | 82.67 |
+| V | Avg utility | Avg auth level | Energy (J) | Min reserve (J) | Brownouts | G2 overrides | Mean Q(t) | Max Q(t) |
+|---|---|---|---|---|---|---|---|---|
+| 0.01 | 0.7829 | 2.578 | 19.7039 | 1.6847 | 0 | 0 | 3.41 | 16.34 |
+| 0.03 | 0.7789 | 2.570 | 19.4439 | 1.5429 | 0 | 0 | 6.05 | 27.92 |
+| 0.075 | 0.7743 | 2.561 | 19.1366 | 1.3538 | 0 | 0 | 9.70 | 43.04 |
+| 0.15 | 0.7696 | 2.552 | 18.8294 | 1.1411 | 0 | 0 | 13.98 | 59.60 |
+| 0.3 | 0.7646 | 2.542 | 18.4984 | 0.8338 | 0 | 0 | 20.39 | 82.67 |
+| 0.6 | 0.7693 | 2.551 | 18.8057 | 0.8338 | 0 | 0 | 20.39 | 82.67 |
 
 **Why utility is not monotonic in V**: raising V initially makes L3 more attractive (as intended), but L3 costs ~885x more energy than L2 here (23.66 mJ vs. 26.7 uJ, from real E2 measurements), so choosing it more often drains the supercap faster, pushes SoC further below the 0.5 target, and drives the virtual queue `Q(t)` much higher (mean 3.4 at V=0.01 vs. 20.4 at V=0.6). Once `Q(t)*L3_cost` exceeds `Q(t)*L2_cost + V*(security(L3)-security(L2))`, the objective itself flips to preferring L2 despite the larger V -- a real, self-limiting closed-loop effect of the queue dynamics interacting with G1's hard reserve constraint, not a fabricated or cherry-picked result.
 
@@ -67,6 +67,7 @@ Virtual queue `Q(t+1) = max(0, Q(t) + queue_weight*(energy_target_soc - soc(t)))
 ### Primary-run system performance (battery/security/energy)
 
 - Total brownouts: **0**
+- G2 emergency downgrades (priority floor restored after a G1 downgrade): **0**
 - Mean battery reserve: **2.7792 J**
 - Minimum battery reserve: **1.6847 J**
 - Final battery reserve: **1.6926 J**
@@ -77,12 +78,12 @@ Virtual queue `Q(t+1) = max(0, Q(t) + queue_weight*(energy_target_soc - soc(t)))
 
 ## 8. Baseline comparison
 
-| Baseline | Security utility | Energy usage (J) | Min reserve (J) | Battery std (J) | Brownouts |
-|---|---|---|---|---|---|
-| Always-L3 | 0.8221 | 22.3039 | 0.8338 | 1.3155 | 0 |
-| Always-L1 | 0.0371 | 0.0208 | 1.9957 | 0.6723 | 0 |
-| Fixed-threshold | 0.7911 | 20.2475 | 1.8581 | 0.8526 | 0 |
-| Lyapunov (V=0.01) | 0.7829 | 19.7039 | 1.6847 | 0.9359 | 0 |
+| Baseline | Security utility | Energy usage (J) | Min reserve (J) | Battery std (J) | Brownouts | G2 overrides |
+|---|---|---|---|---|---|---|
+| Always-L3 | 0.8221 | 22.3039 | 0.8338 | 1.3155 | 0 | 0 |
+| Always-L1 | 0.0371 | 0.0208 | 1.9957 | 0.6723 | 0 | 73 |
+| Fixed-threshold | 0.7911 | 20.2475 | 1.8581 | 0.8526 | 0 | 0 |
+| Lyapunov (V=0.01) | 0.7829 | 19.7039 | 1.6847 | 0.9359 | 0 | 0 |
 
 **Honest reading of this comparison**: on this particular real day (abundant solar harvest throughout), even the naive Always-L3 baseline survives with zero brownouts and slightly *higher* raw utility than the Lyapunov controller (0.8221 vs. 0.7829) -- energy was never scarce enough here to force Always-L3 into a brownout the Lyapunov controller uniquely avoids. The Lyapunov controller's real, measured advantage in this run is efficiency: 11.7% less total energy consumed for comparable robustness (both zero brownouts). A day with less harvest margin (a different date/location, or a longer/multi-day run) would be needed to demonstrate the brownout-avoidance benefit directly -- not claimed here beyond what this one real day's data supports.
 

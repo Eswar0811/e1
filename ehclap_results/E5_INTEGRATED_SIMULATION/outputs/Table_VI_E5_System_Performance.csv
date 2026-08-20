@@ -1,5 +1,6 @@
 Metric,Value
 Total brownouts (primary V),0.0
+G2 emergency downgrades (primary V),0.0
 Mean battery reserve (J),2.7792
 Minimum battery reserve (J),1.6847
 Final battery reserve (J),1.6926

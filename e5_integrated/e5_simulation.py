@@ -239,6 +239,7 @@ class SimResult:
     level_counts: dict[str, int]
     mean_queue: float
     max_queue: float
+    g2_overrides: int
 
 
 def _priority_floor_for_slot(rng: np.random.Generator) -> str:
@@ -275,6 +276,7 @@ def _simulate(
     rows = []
     level_counts = {lvl: 0 for lvl in LEVELS}
     brownouts = 0
+    g2_overrides = 0
     reserve_values = []
 
     for t in range(N_SLOTS):
@@ -289,8 +291,10 @@ def _simulate(
         # G1: energy gate -- downgrade until affordable without breaching the soft reserve.
         chosen = _downgrade_to_affordable(desired, battery, energy_costs)
         # G2: downgrade-protection gate -- restore the priority floor if energy allows it.
-        if not gate_g2_downgrade(chosen, floor) and gate_g1_energy(battery, energy_costs[floor]):
+        g2_override = not gate_g2_downgrade(chosen, floor) and gate_g1_energy(battery, energy_costs[floor])
+        if g2_override:
             chosen = floor
+            g2_overrides += 1
 
         # Hard physical limit: the supercap cannot be driven below its brownout
         # cutoff voltage. If even the chosen (already-cheapest-affordable) tier
@@ -314,6 +318,7 @@ def _simulate(
                 "energy_consumed": cost,
                 "battery_state": battery,
                 "brownout": brownout,
+                "g2_override": g2_override,
                 "lyapunov_queue": queue,
                 "security_utility": 0.0 if brownout else security_scores[chosen],
             }
@@ -334,6 +339,7 @@ def _simulate(
         level_counts=level_counts,
         mean_queue=float(trace_df["lyapunov_queue"].mean()),
         max_queue=float(trace_df["lyapunov_queue"].max()),
+        g2_overrides=g2_overrides,
     )
 
 
@@ -679,6 +685,7 @@ def main() -> None:
                 "energy_consumption_j": result.total_energy_consumed_j,
                 "min_battery_reserve_j": result.min_reserve_j,
                 "brownouts": result.total_brownouts,
+                "g2_overrides": result.g2_overrides,
                 "mean_lyapunov_queue": result.mean_queue,
                 "max_lyapunov_queue": result.max_queue,
             }
@@ -711,6 +718,7 @@ def main() -> None:
                 "min_battery_reserve_j": result.min_reserve_j,
                 "battery_stability_std_j": float(result.trace["battery_state"].std()),
                 "brownouts": result.total_brownouts,
+                "g2_overrides": result.g2_overrides,
             }
         )
     baseline_rows.append(
@@ -721,6 +729,7 @@ def main() -> None:
             "min_battery_reserve_j": primary.min_reserve_j,
             "battery_stability_std_j": float(primary.trace["battery_state"].std()),
             "brownouts": primary.total_brownouts,
+            "g2_overrides": primary.g2_overrides,
         }
     )
     baseline_df = pd.DataFrame(baseline_rows)
@@ -760,6 +769,7 @@ def main() -> None:
     table_vi = pd.DataFrame(
         [
             ("Total brownouts (primary V)", primary.total_brownouts),
+            ("G2 emergency downgrades (primary V)", primary.g2_overrides),
             ("Mean battery reserve (J)", round(primary.mean_reserve_j, 4)),
             ("Minimum battery reserve (J)", round(primary.min_reserve_j, 4)),
             ("Final battery reserve (J)", round(primary.final_reserve_j, 4)),
@@ -924,14 +934,15 @@ def build_report(
         "",
         "### V sweep",
         "",
-        "| V | Avg utility | Avg auth level | Energy (J) | Min reserve (J) | Brownouts | Mean Q(t) | Max Q(t) |",
-        "|---|---|---|---|---|---|---|---|",
+        "| V | Avg utility | Avg auth level | Energy (J) | Min reserve (J) | Brownouts | G2 overrides | Mean Q(t) | Max Q(t) |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for _, row in sweep_df.iterrows():
         lines.append(
             f"| {row['V']} | {row['avg_security_utility']:.4f} | "
             f"{row['avg_authentication_level']:.3f} | {row['energy_consumption_j']:.4f} | "
             f"{row['min_battery_reserve_j']:.4f} | {int(row['brownouts'])} | "
+            f"{int(row['g2_overrides'])} | "
             f"{row['mean_lyapunov_queue']:.2f} | {row['max_lyapunov_queue']:.2f} |"
         )
     lines += [
@@ -967,6 +978,8 @@ def build_report(
         "### Primary-run system performance (battery/security/energy)",
         "",
         f"- Total brownouts: **{primary.total_brownouts}**",
+        f"- G2 emergency downgrades (priority floor restored after a G1 "
+        f"downgrade): **{primary.g2_overrides}**",
         f"- Mean battery reserve: **{primary.mean_reserve_j:.4f} J**",
         f"- Minimum battery reserve: **{primary.min_reserve_j:.4f} J**",
         f"- Final battery reserve: **{primary.final_reserve_j:.4f} J**",
@@ -977,13 +990,14 @@ def build_report(
         "",
         "## 8. Baseline comparison",
         "",
-        "| Baseline | Security utility | Energy usage (J) | Min reserve (J) | Battery std (J) | Brownouts |",
-        "|---|---|---|---|---|---|",
+        "| Baseline | Security utility | Energy usage (J) | Min reserve (J) | Battery std (J) | Brownouts | G2 overrides |",
+        "|---|---|---|---|---|---|---|",
     ]
     for _, row in baseline_df.iterrows():
         lines.append(
             f"| {row['baseline']} | {row['security_utility']:.4f} | {row['energy_usage_j']:.4f} | "
-            f"{row['min_battery_reserve_j']:.4f} | {row['battery_stability_std_j']:.4f} | {int(row['brownouts'])} |"
+            f"{row['min_battery_reserve_j']:.4f} | {row['battery_stability_std_j']:.4f} | {int(row['brownouts'])} | "
+            f"{int(row['g2_overrides'])} |"
         )
     always_l3_row = baseline_df[baseline_df["baseline"] == "Always-L3"].iloc[0]
     lyapunov_row = baseline_df[baseline_df["baseline"].str.startswith("Lyapunov")].iloc[0]

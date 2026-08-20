@@ -1,7 +1,7 @@
 EH-CLAP RESULTS ARCHIVE MANIFEST
 ============================================================
 Total files: 92
-Total size: 2,824,115,317 bytes
+Total size: 2,824,124,240 bytes
 
 path: EHCLAP_FINAL_SUMMARY.md
 size_bytes: 5830
@@ -364,8 +364,8 @@ sha256: cb7d444734a6e76ec0d9d7b1ba62efb3cd3f523eb7f2b614e105d1f3284f1397
 description: Experiment report
 
 path: E5_INTEGRATED_SIMULATION/E5_Integrated_Energy_Security_Report.md
-size_bytes: 10474
-sha256: 6fc7cd853258b96f4eb90bf5ebce420ae4513b4493f8142887b0aa2d5221f568
+size_bytes: 10633
+sha256: 49f81dadcb05495b66541fb2035886ba638494c9577a69b0362e3f5358be0806
 description: Experiment report
 
 path: E5_INTEGRATED_SIMULATION/E5_component_map.md
@@ -389,8 +389,8 @@ sha256: c0ff0b69f6ae4aa7d22b1cc915a50c145accbdfcb2cd72891219a60641228e5f
 description: Simulation input data
 
 path: E5_INTEGRATED_SIMULATION/outputs/Table_VIII_E5_Lyapunov_Tradeoff.csv
-size_bytes: 849
-sha256: 6237b5825b51e481454a2160901565d0af2394f5d5f93518c29298b2b14ee99f
+size_bytes: 874
+sha256: bee6e6d95c01c5236b64a06b0b702d301a3881f778f81ece0f53147aa12e03b3
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/Table_VII_E5_Attack_Evaluation.csv
@@ -399,8 +399,8 @@ sha256: 2bb72b6529b71c28626a3c9bc8499955575c0143eddd33d0cfd01b338e6b419d
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/Table_VI_E5_System_Performance.csv
-size_bytes: 302
-sha256: b3b3b9b6141c22bdc3cf9999cfb3c185f3804396657690c9c2e1ba2d79923793
+size_bytes: 342
+sha256: efaa316afc041eaee8229ccdce4d2a2436462248bb08cbc476a62f34ff13d781
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/attack_results.csv
@@ -414,13 +414,13 @@ sha256: 52d2c93174f1ff662662616eaffac92dfec0007d14051f69d93e8a52a7b1c857
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/baseline_comparison.csv
-size_bytes: 463
-sha256: 7bd868acfa8a5fa806117809fef853d1c0ceb2e0f8631cc7504f382d97aba3c9
+size_bytes: 485
+sha256: 7c440929fa629905f1a31828966e885b6e63465ba5c554df4e2dde1a799e2b87
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/battery_trace.csv
-size_bytes: 144876
-sha256: d7c01cdc6ae04e05f34bb84c30f9592fe99a7d5aebaf5546708621c1aef7c0dd
+size_bytes: 153528
+sha256: 577fa7deb60dfdce65204e107d6d5f56156c814fd19549e37dea9b60151e8f8a
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/energy_costs.json
@@ -429,8 +429,8 @@ sha256: dad3fc4089a12b229590c164f35ec072d0ce12ccb666aac8ade2dcf2d760ab40
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/lyapunov_sweep.csv
-size_bytes: 849
-sha256: 6237b5825b51e481454a2160901565d0af2394f5d5f93518c29298b2b14ee99f
+size_bytes: 874
+sha256: bee6e6d95c01c5236b64a06b0b702d301a3881f778f81ece0f53147aa12e03b3
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/outputs/seed_sensitivity.csv
