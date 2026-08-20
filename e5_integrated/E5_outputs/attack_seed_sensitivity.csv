@@ -1,0 +1,4 @@
+attack,success_rate_mean,success_rate_std,success_rate_min,success_rate_max,n_seeds
+RF Spoofing,0.008500000000000002,0.0023769728648009424,0.004,0.013,20
+PUF Cloning,0.0,0.0,0.0,0.0,20
+Energy Manipulation,0.04135000000000001,0.006125969311056006,0.031,0.052,20

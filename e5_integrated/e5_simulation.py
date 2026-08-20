@@ -76,6 +76,7 @@ ENERGY_TARGET_SOC = 0.5
 
 RNG_SEED = 42
 N_ATTACK_TRIALS = 1000  # Monte Carlo trials per attack type (separate from the 24h trace, for statistical power)
+N_SEEDS_SENSITIVITY = 20  # seeds used to check robustness of the fixed-seed (42) headline results
 
 LEVELS = ["L1", "L2", "L3"]
 
@@ -462,6 +463,98 @@ def evaluate_attacks(measured: MeasuredInputs, seed: int = RNG_SEED) -> pd.DataF
 
 
 # ---------------------------------------------------------------------------
+# Step 8b/10b: seed sensitivity -- all headline results above use a single
+# fixed seed (RNG_SEED=42). The only stochastic element in the 24h trace is
+# the 5%-probability per-slot "critical packet" floor draw; the attack
+# evaluation is separately stochastic (Monte Carlo over N_ATTACK_TRIALS).
+# This quantifies how much each headline number would move under a
+# different draw -- matching the mean+/-std reporting pattern already used
+# for E1 (BER across boots), E2 (energy across nodes), and E4 (accuracy
+# across seeds), rather than presenting single-seed point estimates as if
+# they were exact.
+# ---------------------------------------------------------------------------
+
+
+def run_seed_sensitivity(
+    energy_trace: pd.DataFrame,
+    energy_costs: dict[str, float],
+    security_scores: dict[str, float],
+    measured: MeasuredInputs,
+    n_seeds: int = N_SEEDS_SENSITIVITY,
+) -> pd.DataFrame:
+    seeds = list(range(n_seeds))
+    rows = []
+
+    for v in V_SWEEP:
+        utils, energies, minres, brownouts = [], [], [], []
+        for s in seeds:
+            r = run_lyapunov_simulation(energy_trace, energy_costs, security_scores, measured, v, seed=s)
+            utils.append(r.mean_utility)
+            energies.append(r.total_energy_consumed_j)
+            minres.append(r.min_reserve_j)
+            brownouts.append(r.total_brownouts)
+        rows.append(
+            {
+                "policy": f"Lyapunov (V={v})",
+                "utility_mean": float(np.mean(utils)),
+                "utility_std": float(np.std(utils)),
+                "energy_mean_j": float(np.mean(energies)),
+                "energy_std_j": float(np.std(energies)),
+                "min_reserve_mean_j": float(np.mean(minres)),
+                "min_reserve_std_j": float(np.std(minres)),
+                "max_brownouts": int(max(brownouts)),
+                "n_seeds": n_seeds,
+            }
+        )
+
+    for policy, label in [("always_l3", "Always-L3"), ("always_l1", "Always-L1"), ("fixed_threshold", "Fixed-threshold")]:
+        utils, energies, brownouts = [], [], []
+        for s in seeds:
+            r = run_baseline_simulation(energy_trace, energy_costs, security_scores, policy, seed=s)
+            utils.append(r.mean_utility)
+            energies.append(r.total_energy_consumed_j)
+            brownouts.append(r.total_brownouts)
+        rows.append(
+            {
+                "policy": label,
+                "utility_mean": float(np.mean(utils)),
+                "utility_std": float(np.std(utils)),
+                "energy_mean_j": float(np.mean(energies)),
+                "energy_std_j": float(np.std(energies)),
+                "min_reserve_mean_j": float("nan"),
+                "min_reserve_std_j": float("nan"),
+                "max_brownouts": int(max(brownouts)),
+                "n_seeds": n_seeds,
+            }
+        )
+
+    return pd.DataFrame(rows)
+
+
+def run_attack_seed_sensitivity(measured: MeasuredInputs, n_seeds: int = N_SEEDS_SENSITIVITY) -> pd.DataFrame:
+    seeds = list(range(n_seeds))
+    per_attack: dict[str, list[float]] = {}
+    for s in seeds:
+        atk = evaluate_attacks(measured, seed=s)
+        for _, row in atk.iterrows():
+            per_attack.setdefault(row["attack"], []).append(row["success_rate"])
+
+    rows = []
+    for attack, rates in per_attack.items():
+        rows.append(
+            {
+                "attack": attack,
+                "success_rate_mean": float(np.mean(rates)),
+                "success_rate_std": float(np.std(rates)),
+                "success_rate_min": float(np.min(rates)),
+                "success_rate_max": float(np.max(rates)),
+                "n_seeds": n_seeds,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
 # Steps 12/13/14: plots, tables, report
 # ---------------------------------------------------------------------------
 
@@ -644,6 +737,17 @@ def main() -> None:
 
     print()
     print("=" * 60)
+    print(f"STEP 10b -- SEED SENSITIVITY ({N_SEEDS_SENSITIVITY} seeds)")
+    print("=" * 60)
+    seed_sens_df = run_seed_sensitivity(energy_trace, energy_costs, security_scores, measured)
+    seed_sens_df.to_csv(_E5_OUTPUTS / "seed_sensitivity.csv", index=False)
+    print(seed_sens_df.to_string(index=False))
+    attack_sens_df = run_attack_seed_sensitivity(measured)
+    attack_sens_df.to_csv(_E5_OUTPUTS / "attack_seed_sensitivity.csv", index=False)
+    print(attack_sens_df.to_string(index=False))
+
+    print()
+    print("=" * 60)
     print("STEP 12 -- FIGURES")
     print("=" * 60)
     make_plots(primary, sweep_df, baseline_df, attack_df)
@@ -681,7 +785,10 @@ def main() -> None:
     print("=" * 60)
     print("STEP 14 -- FINAL REPORT")
     print("=" * 60)
-    report_md = build_report(measured, energy_costs, security_scores, sweep_df, baseline_df, attack_df, primary, best_v)
+    report_md = build_report(
+        measured, energy_costs, security_scores, sweep_df, baseline_df, attack_df, primary, best_v,
+        seed_sens_df, attack_sens_df,
+    )
     (_E5_OUTPUTS / "E5_Integrated_Energy_Security_Report.md").write_text(report_md, encoding="utf-8")
     print(f"wrote {_E5_OUTPUTS / 'E5_Integrated_Energy_Security_Report.md'}")
 
@@ -727,6 +834,8 @@ def build_report(
     attack_df: pd.DataFrame,
     primary: SimResult,
     best_v: float,
+    seed_sens_df: pd.DataFrame,
+    attack_sens_df: pd.DataFrame,
 ) -> str:
     lines = [
         "# E5 Integrated Energy-Security Report",
@@ -840,6 +949,16 @@ def build_report(
         "a real, self-limiting closed-loop effect of the queue dynamics "
         "interacting with G1's hard reserve constraint, not a fabricated or "
         "cherry-picked result.",
+        "",
+        "*Note: mean/max Lyapunov queue values are identical to "
+        "floating-point precision between V=0.3 and V=0.6 despite differing "
+        "utility/energy totals. This traces to exactly 13 slots (07:29-"
+        "07:41) where the supercapacitor sits at its 3.645 J ceiling; "
+        "harvest during this window vastly exceeds any tier's energy cost, "
+        "so the battery is reclipped to the same ceiling regardless of "
+        "which tier is chosen, leaving soc(t) -- and therefore Q(t) -- "
+        "unaffected even though the tier choice itself differs and "
+        "contributes to the energy/utility totals.*",
     ]
     lines += [
         "",
@@ -899,6 +1018,58 @@ def build_report(
     lines.append("")
     for _, row in attack_df.iterrows():
         lines.append(f"- **{row['attack']}**: {row['basis']}")
+
+    n_seeds = int(seed_sens_df["n_seeds"].iloc[0]) if len(seed_sens_df) else N_SEEDS_SENSITIVITY
+    lines += [
+        "",
+        "## 9b. Seed sensitivity",
+        "",
+        f"All results above use a single fixed seed (`RNG_SEED={RNG_SEED}`). "
+        "The only stochastic element in the 24h trace is a 5%-probability "
+        "per-slot 'critical packet' floor draw; the attack evaluation "
+        f"(Section 9) is separately stochastic over {N_ATTACK_TRIALS} Monte "
+        f"Carlo trials. A {n_seeds}-seed sensitivity check quantifies how "
+        "much each headline number would move under a different draw, "
+        "matching the mean+/-std reporting pattern already used for E1 "
+        "(BER across boots), E2 (energy across nodes), and E4 (accuracy "
+        "across seeds).",
+        "",
+        "| Policy | Utility (mean+/-std) | Energy J (mean+/-std) | Max brownouts |",
+        "|---|---|---|---|",
+    ]
+    for _, row in seed_sens_df.iterrows():
+        lines.append(
+            f"| {row['policy']} | {row['utility_mean']:.4f} +/- {row['utility_std']:.6f} | "
+            f"{row['energy_mean_j']:.4f} +/- {row['energy_std_j']:.6f} | {int(row['max_brownouts'])} |"
+        )
+    lines += [
+        "",
+        "The Lyapunov controller and the Always-L3/Fixed-threshold "
+        "baselines are deterministic in this regime to floating-point "
+        "precision: the floor draw never changes an actual tier decision, "
+        "because the Lyapunov objective never selects L1 at any swept V "
+        "(the security-score gap between L1 and L2 dominates the tiny "
+        "energy-cost gap even at the highest V). Always-L1 shows small but "
+        "genuine sensitivity because it is the only policy whose desired "
+        "tier is sometimes overridden by the G2 floor-protection gate when "
+        "a critical packet lands.",
+        "",
+        "| Attack | Success rate (mean+/-std) | Range (min-max) |",
+        "|---|---|---|",
+    ]
+    for _, row in attack_sens_df.iterrows():
+        lines.append(
+            f"| {row['attack']} | {row['success_rate_mean']:.4%} +/- {row['success_rate_std']:.4%} | "
+            f"{row['success_rate_min']:.4%} - {row['success_rate_max']:.4%} |"
+        )
+    lines += [
+        "",
+        "The attack Monte Carlo success rates carry real, previously-"
+        "unquantified sampling variance and are more accurately reported "
+        "as the seed-averaged mean+/-std above than as the single-seed "
+        "point estimates in Section 9.",
+    ]
+
     lines += [
         "",
         "## 10. Limitations",

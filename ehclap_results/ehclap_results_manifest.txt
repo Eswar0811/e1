@@ -1,7 +1,7 @@
 EH-CLAP RESULTS ARCHIVE MANIFEST
 ============================================================
-Total files: 90
-Total size: 2,824,111,151 bytes
+Total files: 92
+Total size: 2,824,115,317 bytes
 
 path: EHCLAP_FINAL_SUMMARY.md
 size_bytes: 5830
@@ -364,8 +364,8 @@ sha256: cb7d444734a6e76ec0d9d7b1ba62efb3cd3f523eb7f2b614e105d1f3284f1397
 description: Experiment report
 
 path: E5_INTEGRATED_SIMULATION/E5_Integrated_Energy_Security_Report.md
-size_bytes: 7702
-sha256: 6ee841c1d190721a955ce17c6eeafcd89db1a78bfa57cb34fd82bbcb1ebede6c
+size_bytes: 10474
+sha256: 6fc7cd853258b96f4eb90bf5ebce420ae4513b4493f8142887b0aa2d5221f568
 description: Experiment report
 
 path: E5_INTEGRATED_SIMULATION/E5_component_map.md
@@ -408,6 +408,11 @@ size_bytes: 410
 sha256: 9df6c7d25e582177ffcee6f063996a62bf81627f8fff945234c15d19c9cc93da
 description: Derived analysis/results table
 
+path: E5_INTEGRATED_SIMULATION/outputs/attack_seed_sensitivity.csv
+size_bytes: 261
+sha256: 52d2c93174f1ff662662616eaffac92dfec0007d14051f69d93e8a52a7b1c857
+description: Derived analysis/results table
+
 path: E5_INTEGRATED_SIMULATION/outputs/baseline_comparison.csv
 size_bytes: 463
 sha256: 7bd868acfa8a5fa806117809fef853d1c0ceb2e0f8631cc7504f382d97aba3c9
@@ -426,6 +431,11 @@ description: Derived analysis/results table
 path: E5_INTEGRATED_SIMULATION/outputs/lyapunov_sweep.csv
 size_bytes: 849
 sha256: 6237b5825b51e481454a2160901565d0af2394f5d5f93518c29298b2b14ee99f
+description: Derived analysis/results table
+
+path: E5_INTEGRATED_SIMULATION/outputs/seed_sensitivity.csv
+size_bytes: 1133
+sha256: 273bb277f23e6a6deec823d27186bfe4c932aa7b354e05fab7f60bd4fb32ab40
 description: Derived analysis/results table
 
 path: E5_INTEGRATED_SIMULATION/plots/attack_detection.png

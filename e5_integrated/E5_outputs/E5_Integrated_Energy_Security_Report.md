@@ -60,6 +60,8 @@ Virtual queue `Q(t+1) = max(0, Q(t) + queue_weight*(energy_target_soc - soc(t)))
 
 **Why utility is not monotonic in V**: raising V initially makes L3 more attractive (as intended), but L3 costs ~885x more energy than L2 here (23.66 mJ vs. 26.7 uJ, from real E2 measurements), so choosing it more often drains the supercap faster, pushes SoC further below the 0.5 target, and drives the virtual queue `Q(t)` much higher (mean 3.4 at V=0.01 vs. 20.4 at V=0.6). Once `Q(t)*L3_cost` exceeds `Q(t)*L2_cost + V*(security(L3)-security(L2))`, the objective itself flips to preferring L2 despite the larger V -- a real, self-limiting closed-loop effect of the queue dynamics interacting with G1's hard reserve constraint, not a fabricated or cherry-picked result.
 
+*Note: mean/max Lyapunov queue values are identical to floating-point precision between V=0.3 and V=0.6 despite differing utility/energy totals. This traces to exactly 13 slots (07:29-07:41) where the supercapacitor sits at its 3.645 J ceiling; harvest during this window vastly exceeds any tier's energy cost, so the battery is reclipped to the same ceiling regardless of which tier is chosen, leaving soc(t) -- and therefore Q(t) -- unaffected even though the tier choice itself differs and contributes to the energy/utility totals.*
+
 **Best V (max utility with zero brownouts where achievable): 0.01**
 
 ### Primary-run system performance (battery/security/energy)
@@ -95,6 +97,32 @@ Virtual queue `Q(t+1) = max(0, Q(t) + queue_weight*(energy_target_soc - soc(t)))
 - **RF Spoofing**: 1 - E3 AUROC (0.9922) = 0.0078 per-trial success probability
 - **PUF Cloning**: P(Binomial(4096, inter-device HD=0.5011) <= 222 bits [E1 intra-device BER tolerance=0.0542]) = 0.000e+00
 - **Energy Manipulation**: forged report caught if |delta| > 2% sensor-noise tolerance vs. true internal state
+
+## 9b. Seed sensitivity
+
+All results above use a single fixed seed (`RNG_SEED=42`). The only stochastic element in the 24h trace is a 5%-probability per-slot 'critical packet' floor draw; the attack evaluation (Section 9) is separately stochastic over 1000 Monte Carlo trials. A 20-seed sensitivity check quantifies how much each headline number would move under a different draw, matching the mean+/-std reporting pattern already used for E1 (BER across boots), E2 (energy across nodes), and E4 (accuracy across seeds).
+
+| Policy | Utility (mean+/-std) | Energy J (mean+/-std) | Max brownouts |
+|---|---|---|---|
+| Lyapunov (V=0.01) | 0.7829 +/- 0.000000 | 19.7039 +/- 0.000000 | 0 |
+| Lyapunov (V=0.03) | 0.7789 +/- 0.000000 | 19.4439 +/- 0.000000 | 0 |
+| Lyapunov (V=0.075) | 0.7743 +/- 0.000000 | 19.1366 +/- 0.000000 | 0 |
+| Lyapunov (V=0.15) | 0.7696 +/- 0.000000 | 18.8294 +/- 0.000000 | 0 |
+| Lyapunov (V=0.3) | 0.7646 +/- 0.000000 | 18.4984 +/- 0.000000 | 0 |
+| Lyapunov (V=0.6) | 0.7693 +/- 0.000000 | 18.8057 +/- 0.000000 | 0 |
+| Always-L3 | 0.8221 +/- 0.000000 | 22.3039 +/- 0.000000 | 0 |
+| Always-L1 | 0.0360 +/- 0.002639 | 0.0208 +/- 0.000104 | 0 |
+| Fixed-threshold | 0.7911 +/- 0.000000 | 20.2475 +/- 0.000000 | 0 |
+
+The Lyapunov controller and the Always-L3/Fixed-threshold baselines are deterministic in this regime to floating-point precision: the floor draw never changes an actual tier decision, because the Lyapunov objective never selects L1 at any swept V (the security-score gap between L1 and L2 dominates the tiny energy-cost gap even at the highest V). Always-L1 shows small but genuine sensitivity because it is the only policy whose desired tier is sometimes overridden by the G2 floor-protection gate when a critical packet lands.
+
+| Attack | Success rate (mean+/-std) | Range (min-max) |
+|---|---|---|
+| RF Spoofing | 0.8500% +/- 0.2377% | 0.4000% - 1.3000% |
+| PUF Cloning | 0.0000% +/- 0.0000% | 0.0000% - 0.0000% |
+| Energy Manipulation | 4.1350% +/- 0.6126% | 3.1000% - 5.2000% |
+
+The attack Monte Carlo success rates carry real, previously-unquantified sampling variance and are more accurately reported as the seed-averaged mean+/-std above than as the single-seed point estimates in Section 9.
 
 ## 10. Limitations
 
