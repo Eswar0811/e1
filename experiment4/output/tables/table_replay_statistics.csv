@@ -5,5 +5,5 @@ Replay Missed,0.0
 Detection Rate (%),100.0
 False Accept Rate (%),0.0
 False Reject Rate (%),0.0
-Avg Detection Latency (ms),0.09454091428571428
-Avg Detection Energy (uJ),14615.225986047619
+Avg Detection Latency (ms),0.0974292
+Avg Detection Energy (uJ),14615.392733857145

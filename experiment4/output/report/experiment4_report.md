@@ -57,8 +57,8 @@ See `../statistics/statistical_tests.md` for Shapiro-Wilk, Levene, ANOVA/Kruskal
 - FULL mode achieves 90.44% authentication success.
 - NORMAL mode achieves 91.44% authentication success.
 - LIGHT mode achieves 95.11% authentication success.
-- LIGHT saves 0.0% energy compared to FULL mode, on average.
-- NORMAL saves 0.0% energy compared to FULL mode, on average.
+- LIGHT saves 99.99% energy compared to FULL mode, on average.
+- NORMAL saves 99.97% energy compared to FULL mode, on average.
 
 ## Replay Attack Evaluation
 
@@ -94,8 +94,8 @@ For each authentication mode (FULL, NORMAL, LIGHT), one packet is sent and confi
 | Detection Rate (%) | 100.0000 |
 | False Accept Rate (%) | 0.0000 |
 | False Reject Rate (%) | 0.0000 |
-| Avg Detection Latency (ms) | 0.0945 |
-| Avg Detection Energy (uJ) | 14615.2260 |
+| Avg Detection Latency (ms) | 0.0974 |
+| Avg Detection Energy (uJ) | 14615.3927 |
 
 | Mode | Attempts | Detected | Detection % |
 |---|---|---|---|
@@ -105,9 +105,9 @@ For each authentication mode (FULL, NORMAL, LIGHT), one packet is sent and confi
 
 | Mode | Mean Latency (ms) | Mean Energy (µJ) |
 |---|---|---|
-| FULL | 0.122152 | 43827.9 |
-| NORMAL | 0.120892 | 13.9222 |
-| LIGHT | 0.0405789 | 3.89443 |
+| FULL | 0.12908 | 43828.4 |
+| NORMAL | 0.12549 | 13.9222 |
+| LIGHT | 0.0377179 | 3.89443 |
 
 ### Discussion
 
@@ -129,11 +129,11 @@ Per the guide's original E4 specification, three 24h deployment scenarios are ru
 
 #### Flood Without Budget
 
-- Packets: 1440, Success rate: 2.43%, Minimum battery: 0.00%, Brownouts: 636.
+- Packets: 1440, Success rate: 2.43%, Minimum battery: 0.00%, Brownouts: 620.
 
 #### Flood With Budget
 
-- Packets: 1440, Success rate: 8.82%, Minimum battery: 13.98%, Brownouts: 0.
+- Packets: 1440, Success rate: 8.54%, Minimum battery: 13.98%, Brownouts: 0.
 
 #### Figures
 
@@ -153,44 +153,44 @@ Mode transitions observed during the Flood With Budget run (the scenario where a
 
 | Transition | Count |
 |---|---|
-| NORMAL→FULL | 10 |
-| FULL→NORMAL | 10 |
-| NORMAL→LIGHT | 6 |
-| LIGHT→NORMAL | 5 |
+| NORMAL→FULL | 7 |
+| FULL→NORMAL | 7 |
+| NORMAL→LIGHT | 1 |
+| LIGHT→NORMAL | 1 |
 
 #### Authentication Statistics
 
 | Scenario | Packets | Success Rate (%) | FULL % | NORMAL % | LIGHT % |
 |---|---|---|---|---|---|
-| Benign | 1440 | 100.00 | 53.61 | 38.54 | 7.85 |
+| Benign | 1440 | 100.00 | 54.17 | 38.33 | 7.50 |
 | Flood Without Budget | 1440 | 2.43 | 100.00 | 0.00 | 0.00 |
-| Flood With Budget | 1440 | 8.82 | 53.61 | 38.54 | 7.85 |
+| Flood With Budget | 1440 | 8.54 | 54.17 | 38.33 | 7.50 |
 
 #### Forgery Statistics
 
 | Metric | Value |
 |---|---|
 | Packets | 480 |
-| Detection Rate (%) | 92.29 |
-| False Accept Rate (%) | 7.71 |
+| Detection Rate (%) | 92.50 |
+| False Accept Rate (%) | 7.50 |
 | False Reject Rate (%) | 0.00 |
-| Mean Detection Latency (ms) | 0.120268 |
-| Mean Detection Energy (uJ) | 46684.6 |
+| Mean Detection Latency (ms) | 0.114165 |
+| Mean Detection Energy (uJ) | 38319.7 |
 
 #### Tampering Statistics
 
 | Metric | Value |
 |---|---|
 | Packets | 430 |
-| Detection Rate (%) | 93.02 |
-| False Accept Rate (%) | 6.98 |
+| Detection Rate (%) | 93.72 |
+| False Accept Rate (%) | 6.28 |
 | False Reject Rate (%) | 0.00 |
-| Mean Detection Latency (ms) | 0.119485 |
-| Mean Detection Energy (uJ) | 50254.5 |
+| Mean Detection Latency (ms) | 0.114174 |
+| Mean Detection Energy (uJ) | 41369.5 |
 
 ### Discussion
 
-- **Bounded drain under attack**: under the identical flood, minimum battery reached 0.00% without the adaptive budget versus 13.98% with it, and brownouts were 636 versus 0 -- the adaptive mechanism visibly bounds energy drain under sustained attack, exactly the property the guide's E4 specification set out to demonstrate.
+- **Bounded drain under attack**: under the identical flood, minimum battery reached 0.00% without the adaptive budget versus 13.98% with it, and brownouts were 620 versus 0 -- the adaptive mechanism visibly bounds energy drain under sustained attack, exactly the property the guide's E4 specification set out to demonstrate.
 - **Attack detection is mode-independent**: Forgery and Tampering are only detectable in FULL/NORMAL mode (both run a real ASCON check); LIGHT verifies only that the sending node is registered, so forged/tampered packets sent while the device has shed to LIGHT are accepted by design -- a real, measured security/energy tradeoff, not a defect.
 - **Replay protection is unaffected by mode**: unlike forgery/tampering, replay detection (see the Replay Attack Evaluation section) is enforced by a separate freshness check that runs regardless of authentication tier.
 - **The adaptive budget makes the flood energetically invisible**: Flood With Budget's battery trajectory is byte-identical to Benign's in this run. Per-packet energy cost is determined entirely by authentication mode, not by whether a packet is malicious, and mode selection depends only on battery voltage -- so once the selector sheds to the same NORMAL/LIGHT tiers a benign day would visit anyway, the flood costs the device nothing extra. This is the strongest form of the bounded-drain result above, not a coincidence: see `energy_denial_battery_comparison.png`, where the Benign line is drawn on top (dashed) because it exactly overlaps Flood With Budget.

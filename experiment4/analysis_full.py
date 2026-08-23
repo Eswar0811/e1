@@ -903,8 +903,8 @@ def render_report(config: Experiment4Config, metrics: pd.DataFrame, attack_stats
         f"- FULL mode achieves {metrics.loc[metrics['mode'] == 'FULL', 'success_rate'].iloc[0] * 100:.2f}% authentication success.",
         f"- NORMAL mode achieves {metrics.loc[metrics['mode'] == 'NORMAL', 'success_rate'].iloc[0] * 100:.2f}% authentication success.",
         f"- LIGHT mode achieves {metrics.loc[metrics['mode'] == 'LIGHT', 'success_rate'].iloc[0] * 100:.2f}% authentication success.",
-        f"- LIGHT saves {metrics.loc[metrics['mode'] == 'LIGHT', 'mean_energy_uj'].iloc[0] / metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0] * 100:.1f}% energy compared to FULL mode, on average.",
-        f"- NORMAL saves {metrics.loc[metrics['mode'] == 'NORMAL', 'mean_energy_uj'].iloc[0] / metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0] * 100:.1f}% energy compared to FULL mode, on average.",
+        f"- LIGHT saves {100.0 * (metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0] - metrics.loc[metrics['mode'] == 'LIGHT', 'mean_energy_uj'].iloc[0]) / metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0]:.2f}% energy compared to FULL mode, on average.",
+        f"- NORMAL saves {100.0 * (metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0] - metrics.loc[metrics['mode'] == 'NORMAL', 'mean_energy_uj'].iloc[0]) / metrics.loc[metrics['mode'] == 'FULL', 'mean_energy_uj'].iloc[0]:.2f}% energy compared to FULL mode, on average.",
         "",
     ]
     return "\n".join(lines) + "\n"

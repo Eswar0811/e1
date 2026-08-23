@@ -7,14 +7,14 @@ Per field: Shapiro-Wilk tests each mode's distribution for normality, Levene's t
 
 | Mode | n | Shapiro-Wilk p | Normal? |
 |---|---|---|---|
-| FULL | 900 | 5.52e-46 | no |
-| NORMAL | 900 | 6.895e-47 | no |
-| LIGHT | 900 | 7.01e-43 | no |
+| FULL | 900 | 2.399e-19 | no |
+| NORMAL | 900 | 7.831e-16 | no |
+| LIGHT | 900 | 3.258e-22 | no |
 
-- Levene's test: p=0.01002 (unequal variances)
+- Levene's test: p=0.0003355 (unequal variances)
 - Method used: **kruskal-wallis**
-- Statistic: 1756.36, p-value: 0 (significant at alpha=0.05)
-- Effect size (epsilon_squared): 0.6505 (large)
+- Statistic: 1825.5, p-value: 0 (significant at alpha=0.05)
+- Effect size (epsilon_squared): 0.6761 (large)
 
 ## Energy_uJ
 

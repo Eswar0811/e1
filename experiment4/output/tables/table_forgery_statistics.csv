@@ -1,2 +1,2 @@
 Attack Type,Packets,Detection Rate (%),False Accept Rate (%),False Reject Rate (%),Mean Detection Latency (ms),Mean Detection Energy (uJ)
-Forgery,480,92.29166666666667,7.708333333333333,0.0,0.12026794356659143,46684.599921036126
+Forgery,480,92.5,7.5,0.0,0.11416538738738738,38319.721230993244

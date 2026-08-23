@@ -180,6 +180,35 @@ experiment1/results/
         ber_histogram.png, hd_histogram.png, boxplot.png, heatmap.png, reference_bits.png
 ```
 
+### Three result sets -- which one to cite
+
+This package now produces three separate result directories that report
+different BER figures. They are not competing measurements of the same
+thing -- they differ in both data source and methodology -- so pick
+whichever matches the claim being made, and say which one in the text:
+
+| Directory | Data source | Methodology | Avg. intra-device BER |
+|---|---|---|---|
+| `experiment1/results/` | **Simulated** SRAM (`SimulatedSRAMSource`, this package's default pipeline above) | Majority-vote reference + ECC | 5.82% |
+| `experiment1/results_exp1/` | **Real hardware** boot logs (`run_exp1_real.py`, same enroll/reconstruct/analyze pipeline as above, real input instead of simulated) | Majority-vote reference + ECC | 3.76% |
+| `experiment1/E1_results/` | **Real hardware** boot logs (same logs as `results_exp1/`, via `e1_paper_pipeline.py`) | First captured boot image as reference, no majority vote or ECC correction | 5.42% (see `statistics.txt` for per-board mean/median/std/95% CI) |
+
+Practical guidance:
+
+- **Never cite `experiment1/results/` for a real-hardware claim** -- it's
+  synthetic data from the default simulation pipeline, kept around for
+  testing the software, not for reporting device behavior.
+- **`experiment1/E1_results/`'s 5.4168% is the canonical "raw intra-device
+  PUF BER"** for the manuscript -- it matches how PUF papers conventionally
+  report BER (before error correction), has per-capture granularity and a
+  95% CI, and is already what `e5_integrated/e5_simulation.py` reads
+  directly (`E1_results/intra_device_BER.csv`).
+- **`experiment1/results_exp1/`'s 3.76% is a different, also-legitimate
+  metric**: the *post-correction* effective BER after this pipeline's
+  majority-vote reference construction and ECC decode. Report it only as
+  "post-correction reliability" or "key-reconstruction BER," not as a
+  second raw-BER figure competing with `E1_results/`.
+
 ## Firmware
 
 **No hardware "receiver" board is needed.** `firmware/experiment1_sender.ino`
