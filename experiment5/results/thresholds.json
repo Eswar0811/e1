@@ -1,34 +1,86 @@
 {
   "method": "percentile",
-  "rf_threshold_full": 0.9916137754917145,
-  "rf_threshold_normal": 0.8438832938671119,
-  "ber_threshold_full": 0.05078125,
-  "ber_threshold_normal": 0.0615234375,
-  "correction_margin": 0.3384765625,
+  "rf_threshold_full": 0.81988725066185,
+  "rf_threshold_normal": 0.3333333432674408,
+  "ber_threshold_full": 0.06640625,
+  "ber_threshold_normal": 0.08742675781249998,
+  "correction_margin": 0.31257324218750004,
   "tau_bins": [
     [
       5.0,
-      "NORMAL"
+      "FULL"
     ],
     [
       4.8,
-      "NORMAL"
+      "FULL"
     ],
     [
       4.6,
-      "NORMAL"
+      "FULL"
     ],
     [
       4.4,
-      "NORMAL"
+      "FULL"
     ],
     [
       4.2,
-      "NORMAL"
+      "FULL"
     ],
     [
       4.0,
+      "FULL"
+    ],
+    [
+      3.8,
+      "FULL"
+    ],
+    [
+      3.6,
+      "FULL"
+    ],
+    [
+      3.4,
+      "FULL"
+    ],
+    [
+      3.2,
+      "FULL"
+    ],
+    [
+      3.0,
       "NORMAL"
+    ],
+    [
+      2.8,
+      "NORMAL"
+    ],
+    [
+      2.6,
+      "NORMAL"
+    ],
+    [
+      2.4,
+      "NORMAL"
+    ],
+    [
+      2.2,
+      "NORMAL"
+    ],
+    [
+      2.0,
+      "NORMAL"
+    ],
+    [
+      1.5,
+      "NORMAL"
+    ],
+    [
+      1.0,
+      "NORMAL"
+    ],
+    [
+      0.5,
+      "LIGHT"
     ]
   ]
 }

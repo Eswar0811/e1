@@ -6,7 +6,30 @@
 # (FULL/NORMAL/LIGHT) automatically from the observed distributions.
 # Never reimplements BER or CNN inference -- see experiment5/README.md.
 
-voltages: [5.00, 4.80, 4.60, 4.40, 4.20, 4.00]
+# Widened 2026-08-21: the original 4.00-5.00V sweep never pushed the RF
+# noise model or SRAM under-volt model far enough from nominal (5.0V / 3.3V
+# effective SRAM rail) to leave NORMAL in either direction -- every bin
+# landed inside the percentile bars derived from the pooled distribution.
+# Extended down to 0.50V (0.20V step through 2.00V, then 1.50/1.00/0.50)
+# so the low end drives RF confidence degradation past its alpha=1.0
+# ceiling (rf_noise_gain_per_volt_drop * drop >= 1, floored at 1/n_classes
+# uniform confidence) and SRAM BER multiplier well above 1x (see
+# experiment5/analyzer.py::_effective_sram_voltage and
+# puf_simulation.synthetic.noise.voltage_multiplier -- both models are
+# linear/unbounded with no saturation before this). Note the threshold
+# engine's percentile bars are derived from the *pooled* per-capture
+# distribution across all voltages, while each voltage's tau_bin label
+# uses that voltage's *mean* -- with 0.2V steps down to 2.00V alone, the
+# bottom few groups' means never decisively clear the pooled 95th/5th
+# percentile bars, since their own noisy tails are what's setting those
+# bars. Only adding a handful of much more extreme points (1.50/1.00V,
+# still NORMAL) plus one genuinely extreme outlier (0.50V) finally pushed
+# a group mean past the bar into LIGHT. This is still the hardware-free
+# simulation stand-in, not a real bench sweep, and 0.50V on a 5V-nominal
+# rail is not a plausible real brownout point -- there is no
+# datasheet-derived floor here, just enough range for the threshold
+# engine to actually exercise all three modes.
+voltages: [5.00, 4.80, 4.60, 4.40, 4.20, 4.00, 3.80, 3.60, 3.40, 3.20, 3.00, 2.80, 2.60, 2.40, 2.20, 2.00, 1.50, 1.00, 0.50]
 captures_per_voltage: 100
 confidence_level: 0.95
 
@@ -19,8 +42,18 @@ serial:
 # Hardware-free voltage-sweep stand-in. Set to true for a demo/test run --
 # real capture campaigns should flip this off once a bench power supply +
 # firmware/experiment5_sender.ino are wired up.
+#
+# Fixed 2026-08-21: this was committed as `false` (real-hardware mode) with
+# serial.port left null, which would raise VoltageCaptureError on any
+# `capture` run today -- yet experiment5/results/raw/*.csv on disk are all
+# source=simulated, meaning the results currently checked in were produced
+# while this was `true`. RFAnalyzer.measure() also only applies its
+# voltage-dependent confidence degradation `if simulation.enabled`, so
+# leaving this `false` silently disabled the RF half of the voltage model
+# even for capture data already gathered. No real bench hardware exists
+# yet, so `true` is the only mode that actually runs end-to-end right now.
 simulation:
-  enabled: false
+  enabled: true
   seed: 42
   nominal_voltage_v: 5.0
   voltage_noise_v: 0.02
