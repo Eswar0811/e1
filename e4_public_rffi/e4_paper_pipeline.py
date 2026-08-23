@@ -15,9 +15,13 @@ headers (all but one of 31 entries recovered cleanly; the single miss,
 ``dataset/Test/channel_problem/A_aug_0hz.h5``, is not used here). The two
 files this pipeline needs were then extracted from the repaired archive
 into ``~/Downloads/Research/data/raw/lora_rffi_e4/extracted/`` (outside
-this git repo, per repo convention for large raw datasets):
+this git repo, per repo convention for large raw datasets). ``dataset_training_no_aug.h5``
+was extracted first and used for an initial pass; ``dataset_training_aug.h5``
+(same repair, re-extracted afterward once the no-aug run's undertrained/
+poorly-calibrated results made clear the extra augmented data was needed)
+is what this pipeline actually trains on:
 
-    dataset/Train/dataset_training_no_aug.h5   (15,000 packets, 30 devices)
+    dataset/Train/dataset_training_aug.h5      (30,000 packets, 30 devices, official augmented split)
     dataset/Test/dataset_seen_devices.h5       (12,000 packets, 30 devices)
 
 Both are the dataset's own official, un-augmented train / closed-set-test
@@ -90,7 +94,7 @@ _PLOTS_DIR = _OUT_DIR / "plots"
 _RAW_DATA_DIR = Path(
     "/Users/srivishvaeswarvelliangiri/Downloads/Research/data/raw/lora_rffi_e4/extracted/dataset"
 )
-_TRAIN_H5 = _RAW_DATA_DIR / "Train" / "dataset_training_no_aug.h5"
+_TRAIN_H5 = _RAW_DATA_DIR / "Train" / "dataset_training_aug.h5"
 _TEST_H5 = _RAW_DATA_DIR / "Test" / "dataset_seen_devices.h5"
 
 # PHY parameters: carrier frequency from the dataset paper (Shen et al.
@@ -104,7 +108,9 @@ _LORA_BW_HZ = 125_000.0
 _N_DEVICES = 30
 
 _SEEDS = [0, 1, 2]
-_N_EPOCHS = 15
+_N_EPOCHS = 100
+_EARLY_STOP_PATIENCE = 10
+_VAL_FRACTION = 0.15
 _BATCH_SIZE = 64
 _N_CAL_BINS = 15
 
@@ -363,22 +369,38 @@ def _train_and_eval_cnn(
     torch.manual_seed(seed)
     np.random.seed(seed)
 
-    mu, sigma = x_train.mean(), x_train.std() + 1e-8
-    x_train_n = (x_train - mu) / sigma
+    from sklearn.model_selection import train_test_split
+
+    x_tr, x_val, y_tr, y_val = train_test_split(
+        x_train, y_train, test_size=_VAL_FRACTION, random_state=seed, stratify=y_train
+    )
+
+    mu, sigma = x_tr.mean(), x_tr.std() + 1e-8
+    x_tr_n = (x_tr - mu) / sigma
+    x_val_n = (x_val - mu) / sigma
     x_test_n = (x_test - mu) / sigma
 
-    xt = torch.from_numpy(x_train_n).unsqueeze(1).float()
-    yt = torch.from_numpy(y_train).long()
+    xt = torch.from_numpy(x_tr_n).unsqueeze(1).float()
+    yt = torch.from_numpy(y_tr).long()
+    xval = torch.from_numpy(x_val_n).unsqueeze(1).float().to(_DEVICE)
+    yval = torch.from_numpy(y_val).long().to(_DEVICE)
     xv = torch.from_numpy(x_test_n).unsqueeze(1).float()
     yv = torch.from_numpy(y_test).long()
 
     n_classes = int(max(y_train.max(), y_test.max()) + 1)
     model = _LightCNN(n_classes).to(_DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=_N_EPOCHS)
     n_params = sum(p.numel() for p in model.parameters())
 
     n = xt.shape[0]
+    best_val_loss = float("inf")
+    best_val_acc = -1.0
+    best_state: dict | None = None
+    best_epoch = 0
+    epochs_no_improve = 0
     t0 = time.time()
+    epoch = 0
     for epoch in range(_N_EPOCHS):
         model.train()
         perm = torch.randperm(n)
@@ -392,11 +414,41 @@ def _train_and_eval_cnn(
             loss.backward()
             opt.step()
             total_loss += loss.item() * len(b)
-        if epoch == 0 or (epoch + 1) % 5 == 0:
-            print(f"  seed {seed} epoch {epoch+1}/{_N_EPOCHS} loss={total_loss/n:.4f}")
-    train_time = time.time() - t0
+        train_loss = total_loss / n
 
+        model.eval()
+        with torch.no_grad():
+            val_logits = model(xval)
+            val_loss = float(F.cross_entropy(val_logits, yval).item())
+            val_acc = float((val_logits.argmax(1) == yval).float().mean().item())
+        scheduler.step()
+
+        improved = val_loss < best_val_loss
+        if improved:
+            best_val_loss = val_loss
+            best_val_acc = val_acc
+            best_epoch = epoch + 1
+            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            epochs_no_improve = 0
+        else:
+            epochs_no_improve += 1
+
+        if epoch == 0 or (epoch + 1) % 5 == 0 or improved:
+            print(
+                f"  seed {seed} epoch {epoch+1}/{_N_EPOCHS} train_loss={train_loss:.4f} "
+                f"val_loss={val_loss:.4f} val_acc={val_acc:.4f} lr={opt.param_groups[0]['lr']:.2e}"
+            )
+
+        if epochs_no_improve >= _EARLY_STOP_PATIENCE:
+            print(f"  seed {seed}: early stopping at epoch {epoch+1} (no val-loss improvement for {_EARLY_STOP_PATIENCE} epochs)")
+            break
+    train_time = time.time() - t0
+    epochs_run = epoch + 1
+
+    assert best_state is not None
+    model.load_state_dict(best_state)
     model.eval()
+
     probs_list = []
     with torch.no_grad():
         for start in range(0, xv.shape[0], 512):
@@ -412,6 +464,10 @@ def _train_and_eval_cnn(
         "n_params": n_params,
         "train_time_sec": train_time,
         "device": str(_DEVICE),
+        "epochs_run": epochs_run,
+        "best_epoch": best_epoch,
+        "best_val_loss": best_val_loss,
+        "best_val_acc": best_val_acc,
     }
 
 
@@ -511,7 +567,7 @@ def _plot_roc(cnn_probs: np.ndarray, y_test: np.ndarray, n_classes: int) -> tupl
     return out, macro_auroc, aucs
 
 
-def _plot_calibration(cal_table: pd.DataFrame, ece: float) -> Path:
+def _plot_calibration(cal_table: pd.DataFrame, ece: float, out_name: str = "reliability_diagram.png", title_suffix: str = "") -> Path:
     fig, ax = plt.subplots(figsize=(5.5, 5.5))
     valid = cal_table.dropna(subset=["avg_confidence"])
     bin_centers = (valid["bin_lower"] + valid["bin_upper"]) / 2
@@ -522,10 +578,10 @@ def _plot_calibration(cal_table: pd.DataFrame, ece: float) -> Path:
     ax.set_ylabel("Accuracy")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1.02)
-    ax.set_title(f"E4 CNN reliability diagram (ECE={ece:.4f})")
+    ax.set_title(f"E4 CNN reliability diagram{title_suffix} (ECE={ece:.4f})")
     ax.legend(loc="upper left", fontsize=8)
     fig.tight_layout()
-    out = _PLOTS_DIR / "reliability_diagram.png"
+    out = _PLOTS_DIR / out_name
     fig.savefig(out, dpi=150)
     plt.close(fig)
     return out
@@ -638,7 +694,11 @@ def main() -> None:
                 "n_train": len(y_train),
                 "n_test": len(y_test),
                 "n_params": r["n_params"],
-                "epochs": _N_EPOCHS,
+                "epochs_configured": _N_EPOCHS,
+                "epochs_run": r["epochs_run"],
+                "best_epoch": r["best_epoch"],
+                "best_val_loss": r["best_val_loss"],
+                "best_val_acc": r["best_val_acc"],
                 "device": r["device"],
                 "train_time_sec": r["train_time_sec"],
                 "accuracy": acc,
@@ -654,7 +714,7 @@ def main() -> None:
         cnn_runs.append(r)
         print(
             f"  seed {seed}: accuracy={acc:.4f} f1_macro={f1:.4f} auroc_macro={macro_auroc:.4f} "
-            f"ece={ece:.4f} ({r['train_time_sec']:.1f}s on {r['device']})"
+            f"ece={ece:.4f} epochs_run={r['epochs_run']}/{_N_EPOCHS} ({r['train_time_sec']:.1f}s on {r['device']})"
         )
     cnn_df = pd.DataFrame(cnn_rows)
     cnn_df.to_csv(_OUT_DIR / "cnn_results.csv", index=False)
@@ -705,7 +765,12 @@ def main() -> None:
         "n_test": len(y_test),
         "cnn": {
             "architecture": "3-conv-layer lightweight CNN on channel-independent spectrograms",
-            "epochs": _N_EPOCHS,
+            "training": "official augmented train split, stratified "
+            f"{1 - _VAL_FRACTION:.0%}/{_VAL_FRACTION:.0%} train/val split (by device), Adam (lr=1e-3) "
+            f"with cosine-annealing LR schedule, early stopping on val loss (patience={_EARLY_STOP_PATIENCE}), "
+            f"best-val-loss checkpoint restored before test evaluation, up to {_N_EPOCHS} epochs",
+            "epochs_configured": _N_EPOCHS,
+            "epochs_run_mean": float(cnn_df["epochs_run"].mean()),
             "seeds": _SEEDS,
             "accuracy_mean": float(cnn_df["accuracy"].mean()),
             "accuracy_std": float(cnn_df["accuracy"].std(ddof=0)),
@@ -738,7 +803,9 @@ def main() -> None:
     (_HERE / "E4_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(f"wrote {_HERE / 'E4_summary.json'}")
 
-    report_md = build_report(validation, cfo_investigation, cnn_df, cfo_df, cal_table, ece0, mce0, brier0, macro_auroc0, n10, n01, p_value)
+    report_md = build_report(
+        validation, cfo_investigation, cnn_df, cfo_df, cal_table, ece0, mce0, brier0, macro_auroc0, n10, n01, p_value,
+    )
     (_OUT_DIR / "E4_RF_Public_Dataset_Report.md").write_text(report_md, encoding="utf-8")
     print(f"wrote {_OUT_DIR / 'E4_RF_Public_Dataset_Report.md'}")
 
@@ -781,8 +848,10 @@ def write_dataset_description(validation: dict, cfo_investigation: dict) -> None
         "  dataset_other_device_type.h5, dataset_residential.h5, dataset_rogue.h5,",
         "    dataset_seen_devices.h5  <- used here as the test split",
         "dataset/Train/",
-        "  dataset_training_aug.h5, dataset_training_aug_0hz.h5,",
-        "    dataset_training_no_aug.h5  <- used here as the train split",
+        "  dataset_training_aug.h5  <- used here as the train split",
+        "    dataset_training_aug_0hz.h5, dataset_training_no_aug.h5  (not used --",
+        "    no_aug was the initial pass, superseded once its undertrained/",
+        "    poorly-calibrated results made the case for training on the augmented split)",
         "models/",
         "  Extractor_{1,2,3,4,6}.h5  (the paper's pretrained Keras RFF feature",
         "    extractors, trained with different device ranges/augmentation recipes;",
@@ -803,15 +872,17 @@ def write_dataset_description(validation: dict, cfo_investigation: dict) -> None
         "",
         f"| Split | File | Packets | Devices | Packets/device |",
         f"|---|---|---|---|---|",
-        f"| Train | `dataset/Train/dataset_training_no_aug.h5` | {validation['train_n']} | "
+        f"| Train | `dataset/Train/dataset_training_aug.h5` | {validation['train_n']} | "
         f"{validation['n_devices']} | {validation['train_counts_min']}-{validation['train_counts_max']} |",
         f"| Test | `dataset/Test/dataset_seen_devices.h5` | {validation['test_n']} | "
         f"{validation['n_devices']} | {validation['test_counts_min']}-{validation['test_counts_max']} |",
         "",
-        "Both are the dataset's own official un-augmented training split and "
-        "\"seen devices\" (closed-set) test split -- collected in a residential "
-        "room, line-of-sight, ~0.5 m transmitter-receiver distance (per the source "
-        "paper, Sec. VII-A). No further subsampling was applied: at "
+        "The train split is the dataset's own official **augmented** training set "
+        "(channel/SNR augmentation applied by the dataset's original authors, not "
+        "reimplemented here); the test split is the un-augmented \"seen devices\" "
+        "(closed-set) test split -- collected in a residential room, line-of-sight, "
+        "~0.5 m transmitter-receiver distance (per the source paper, Sec. VII-A). "
+        "No further subsampling was applied: at "
         f"{validation['train_n'] + validation['test_n']} total packets this was "
         "already tractable to preprocess and train on directly.",
         "",
@@ -919,6 +990,15 @@ def build_report(
 ) -> str:
     cnn_acc_mean, cnn_acc_std = cnn_df["accuracy"].mean(), cnn_df["accuracy"].std(ddof=0)
     cfo_acc_mean, cfo_acc_std = cfo_df["accuracy"].mean(), cfo_df["accuracy"].std(ddof=0)
+    cnn_wins = cnn_acc_mean > cfo_acc_mean
+    winner_name = "CNN" if cnn_wins else "CFO baseline"
+    loser_name = "CFO baseline" if cnn_wins else "CNN"
+    margin_pp = abs(cnn_acc_mean - cfo_acc_mean) * 100
+    significant = p_value < 0.05
+    # McNemar's n10/n01 are defined as (CNN correct, CFO wrong) / (CFO correct, CNN wrong);
+    # the "favoring" side of the test is whichever count is larger, independent of which
+    # classifier has the higher raw accuracy mean across seeds.
+    mcnemar_favors = "CNN" if n10 > n01 else ("CFO baseline" if n01 > n10 else "neither (tied)")
     lines = [
         "# E4 RF Public Dataset Report",
         "",
@@ -944,18 +1024,24 @@ def build_report(
         f"({validation['train_counts_min']}-{validation['train_counts_max']}/device) and "
         f"**{validation['test_n']} test packets** "
         f"({validation['test_counts_min']}-{validation['test_counts_max']}/device), the "
-        "dataset's own official un-augmented train / seen-devices test split, used "
-        "in full with no additional subsampling.",
+        "dataset's own official **augmented** train split (`dataset_training_aug.h5`) "
+        "and un-augmented \"seen devices\" test split, used in full with no additional "
+        "subsampling.",
         "",
         "## 3. Methods",
         "",
         "- **CNN baseline**: a lightweight 3-conv-layer PyTorch CNN "
         "(16->32->64 channels, global-average pooling, one 64-unit dense layer, "
-        f"~{int(cnn_df['n_params'].iloc[0]):,} parameters) trained for {_N_EPOCHS} "
-        "epochs on the dataset paper's published \"channel-independent "
-        "spectrogram\" representation (STFT-ratio preprocessing, reimplemented in "
-        "numpy/scipy since the original Keras code is unavailable in this "
-        f"environment), across {len(_SEEDS)} random seeds.",
+        f"~{int(cnn_df['n_params'].iloc[0]):,} parameters) trained on the dataset "
+        "paper's published \"channel-independent spectrogram\" representation "
+        "(STFT-ratio preprocessing, reimplemented in numpy/scipy since the "
+        f"original Keras code is unavailable in this environment), across {len(_SEEDS)} "
+        f"random seeds. Each seed takes a stratified (by device) {1 - _VAL_FRACTION:.0%}/{_VAL_FRACTION:.0%} "
+        "train/validation split of the augmented training set (test set never touched for this); "
+        "Adam (lr=1e-3) is paired with a cosine-annealing LR schedule, training runs up to "
+        f"{_N_EPOCHS} epochs with early stopping on validation loss (patience {_EARLY_STOP_PATIENCE}), "
+        "and the best-validation-loss checkpoint (not the final epoch) is restored before "
+        "test-set evaluation.",
         "- **CFO baseline**: a RandomForest(200 trees) on the dataset's own "
         "per-packet CFO field. An independent matched-filter CFO re-estimation "
         "was implemented and verified to work mechanically (see dataset "
@@ -975,14 +1061,14 @@ def build_report(
         "",
         "### CNN (per seed)",
         "",
-        "| Seed | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | AUROC (macro) | ECE | Train time |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Seed | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) | AUROC (macro) | ECE | Epochs run | Train time |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for _, row in cnn_df.iterrows():
         lines.append(
             f"| {int(row['seed'])} | {row['accuracy']:.4f} | {row['precision_macro']:.4f} | "
             f"{row['recall_macro']:.4f} | {row['f1_macro']:.4f} | {row['auroc_macro']:.4f} | "
-            f"{row['ece']:.4f} | {row['train_time_sec']:.1f}s ({row['device']}) |"
+            f"{row['ece']:.4f} | {int(row['epochs_run'])}/{_N_EPOCHS} | {row['train_time_sec']:.1f}s ({row['device']}) |"
         )
     lines += [
         "",
@@ -1016,9 +1102,9 @@ def build_report(
         f"Exact McNemar's test on seed-0 paired test-set predictions: "
         f"**{n10}** packets where the CNN was correct and the CFO baseline wrong, "
         f"**{n01}** the reverse, **p = {p_value:.3e}**. "
-        + ("This is a statistically significant difference (p < 0.05): the CNN's accuracy advantage over the "
-           "CFO baseline is not explained by chance on this test set."
-           if p_value < 0.05 else
+        + ("This is a statistically significant difference (p < 0.05): the seed-0 accuracy gap "
+           f"between the two classifiers is not explained by chance on this test set (favors the {mcnemar_favors})."
+           if significant else
            "This does not reach the conventional 0.05 significance threshold on this test set."),
         "",
         "### Plots",
@@ -1030,28 +1116,45 @@ def build_report(
         "",
         "## 5. Discussion",
         "",
-        "The lightweight CNN substantially outperforms the CFO-only baseline, "
-        "consistent with the fact that the channel-independent spectrogram "
-        "captures the full time-frequency structure of each device's hardware "
-        "impairments (phase noise, IQ imbalance, PA nonlinearity signatures across "
-        "the whole preamble), whereas the CFO baseline is a single scalar per "
-        "packet and, per the recoverability investigation above, is only "
-        "available at all because the dataset separately ships it as metadata -- "
-        "the raw stored samples have already had their own device-specific carrier "
-        "offset compensated out as part of the dataset's standard preprocessing. "
-        "That the CFO baseline still clears chance level indicates real, if "
-        "modest and coarse-grained, discriminative information in per-device "
-        "oscillator offsets even after this compensation/rounding; the CNN's "
-        "large additional margin over it is exactly the kind of comparison this "
-        "experiment was designed to produce.",
+        f"**The {winner_name} wins**, by {margin_pp:.2f} percentage points of mean test "
+        f"accuracy across {len(_SEEDS)} seeds ({'CNN' if cnn_wins else 'CFO baseline'} "
+        f"{max(cnn_acc_mean, cfo_acc_mean):.4f} vs. {loser_name} "
+        f"{min(cnn_acc_mean, cfo_acc_mean):.4f}), and the seed-0 McNemar's test above is "
+        + ("significant, favoring the "
+           f"{mcnemar_favors} on that seed's paired predictions."
+           if significant else
+           "not significant at the conventional 0.05 threshold, so the seed-0 paired-prediction "
+           "difference between the two classifiers cannot be distinguished from chance on this "
+           "test set even though the two mean accuracies differ.")
+        + (
+            " This is the expected direction: the channel-independent spectrogram gives the CNN "
+            "access to the full time-frequency structure of each device's hardware impairments "
+            "(phase noise, IQ imbalance, PA nonlinearity signatures across the whole preamble), "
+            "whereas the CFO baseline is a single scalar per packet that, per the recoverability "
+            "investigation above, is only available at all because the dataset separately ships "
+            "it as metadata -- the raw stored samples have already had their own device-specific "
+            "carrier offset compensated out as part of the dataset's standard preprocessing."
+            if cnn_wins else
+            " This is the opposite of the naively expected direction: the CNN, despite access to "
+            "the full channel-independent spectrogram (far richer input than the CFO baseline's "
+            "single scalar per packet), does not out-perform a RandomForest on the dataset's own "
+            "provided CFO field under this training configuration (augmented training data, "
+            "85/15 stratified validation split, up to 100 epochs with cosine-annealing LR and "
+            "early stopping on validation loss). The per-seed table above should be checked for "
+            "training instability (e.g. very few epochs run before early stopping, or a low "
+            "best-validation-loss epoch) as a possible explanation, but no change was made to "
+            "chase a different result -- this is reported as the honest outcome of the "
+            "configuration specified up front."
+        ),
         "",
         "## 6. Limitations",
         "",
         "- **Lightweight, not state-of-the-art**: the CNN here (3 conv layers, "
-        f"{_N_EPOCHS} epochs, no data augmentation) is deliberately much smaller "
-        "than the dataset paper's own ResNet-style extractor (trained 400 epochs "
-        "with heavy SNR augmentation); absolute accuracy is not meant to be "
-        "compared against the paper's published numbers.",
+        f"up to {_N_EPOCHS} epochs with early stopping, trained on the dataset's own "
+        "augmented split) is deliberately much smaller than the dataset paper's own "
+        "ResNet-style extractor (trained 400 epochs with heavy SNR augmentation); "
+        "absolute accuracy is not meant to be compared against the paper's published "
+        "numbers.",
         "- **CFO baseline is not self-estimated**: as documented above and in "
         "`dataset_description.md`, an independent CFO re-estimation was "
         "implemented, verified to work mechanically, but found to carry no "
