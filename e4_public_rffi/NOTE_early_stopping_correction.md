@@ -88,3 +88,61 @@ train/val split in `e4_ratio_ablation.stratified_train_val_split` rather than
 `train_test_split(..., stratify=y)`, whose output depends on row order. Set
 `OMP_NUM_THREADS=1` before importing torch or the training loop segfaults
 (two libomp copies: torch vs the scipy/sklearn stack).
+
+---
+
+# RESOLVED (2026-08-30): the convergence rerun
+
+E4's own configuration was rerun with the single change `patience=10 -> 40`
+(and `_N_EPOCHS 100 -> 250`, required for patience=40 to be reachable;
+`T_max` asserted to track it). No gradient clipping was added -- this is E4's
+own model, simply not truncated. Same 30k train split, same 12k real test
+split, same 20 seeds, same everything else. Pre-registered in
+`E4_results/PRECOMMITMENT_convergence_rerun.md`.
+
+## Convergence verified
+
+2/20 runs hit the 250-epoch cap; epochs used ranged 48-250 (median 79).
+**0/20 diverged** (all best val loss < ln 30 = 3.401). **0/20 seeds landed at
+chance** -- the truncation lottery that produced chance-level seeds is gone.
+
+## The published comparison reversed
+
+| metric | CNN (converged, 20 seeds) | CFO baseline | verdict |
+|--------|---------------------------|--------------|---------|
+| accuracy | **0.5237 +/- 0.2018** | 0.4636 +/- 0.0001 | diff +0.060, **p=0.198 -- NOT significant** |
+| macro AUROC | **0.9652 +/- 0.0268** | 0.7813 +/- 0.0010 | diff +0.184, **p=8.7e-18 -- decisive** |
+
+Previously published: CNN 0.1015 +/- 0.0311 (3 seeds) and 0.2092 +/- 0.1240
+(20 seeds), both truncated. The converged CNN is **5.2x** the originally
+published accuracy.
+
+**On accuracy the two are statistically indistinguishable** (paired t p=0.198,
+Wilcoxon p=0.202; 13/20 seeds beat the baseline). The CNN mean is higher but
+its seed variance is large (std 0.202, range 0.173-0.906), so "the CNN beats
+the CFO baseline on accuracy" is NOT supported.
+
+**On AUROC the CNN is decisively better** -- 20/20 seeds, and the *worst* CNN
+seed (0.9056) exceeds the *best* CFO seed (0.7825). This is robust to the
+seed variance that defeats the accuracy comparison.
+
+The two metrics differ because AUROC measures ranking quality while accuracy
+depends on the argmax decision. The CNN ranks devices well and consistently;
+its top-1 decisions are seed-unstable (ECE 0.05-0.18).
+
+McNemar on seed 0's per-packet predictions now favours the CNN
+(n10=3031 CNN-correct/CFO-wrong vs n01=2415, p=7.3e-17), reversing the
+previously published p=0.0 in the CFO baseline's favour. Note this is a
+single seed; the across-seed accuracy test above is the more conservative
+reading and is the one that should be quoted.
+
+## Bottom line for Section VII-B
+
+The claim "the CFO baseline beats the CNN" is **refuted**. The replacement
+claim is *not* "the CNN wins on accuracy" -- that is unsupported (p=0.198).
+The supportable statement is: the converged CNN extracts substantially more
+device-discriminative information than the CFO baseline (AUROC 0.965 vs
+0.781, 20/20 seeds, p<1e-17), while its top-1 accuracy is high-variance
+across seeds (0.524 +/- 0.202) and not significantly different from the
+baseline's 0.464. The CFO baseline remains far cheaper and essentially
+zero-variance.

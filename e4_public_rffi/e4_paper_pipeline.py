@@ -45,7 +45,7 @@ dataset's original authors. This script:
      not installed in this environment; this is a straight, unmodified
      port of the published algorithm, not a new method.
   3. Trains/evaluates a lightweight PyTorch CNN classifier on those
-     spectrograms across 3 seeds.
+     spectrograms across multiple seeds.
   4. Investigates whether device-specific carrier-frequency-offset (CFO)
      is independently recoverable from the stored IQ (it is not -- see
      ``step2b_cfo_investigation``, an empirical finding, not an assumption)
@@ -60,6 +60,7 @@ dataset's original authors. This script:
 
 from __future__ import annotations
 
+import gc
 import json
 import time
 from pathlib import Path
@@ -94,7 +95,19 @@ _PLOTS_DIR = _OUT_DIR / "plots"
 _RAW_DATA_DIR = Path(
     "/Users/srivishvaeswarvelliangiri/Downloads/Research/data/raw/lora_rffi_e4/extracted/dataset"
 )
-_TRAIN_H5 = _RAW_DATA_DIR / "Train" / "dataset_training_aug.h5"
+# The train split is no longer under _RAW_DATA_DIR -- that Train/ directory now
+# holds only a .DS_Store. This resolves to the surviving copy of the SAME
+# extraction, verified identical: 30000x16384 float64, mtime 2021-03-12, and
+# its CFO min/max reproduce the previously recorded measured values exactly.
+# Same data, different location -- not a configuration change.
+_TRAIN_H5_CANDIDATES = (
+    _RAW_DATA_DIR / "Train" / "dataset_training_aug.h5",
+    Path(
+        "/Users/srivishvaeswarvelliangiri/Downloads/eh-clap-v2-picnn/datasets/raw/"
+        "lora_rffi_real/dataset_training_aug.h5"
+    ),
+)
+_TRAIN_H5 = next((p for p in _TRAIN_H5_CANDIDATES if p.exists()), _TRAIN_H5_CANDIDATES[0])
 _TEST_H5 = _RAW_DATA_DIR / "Test" / "dataset_seen_devices.h5"
 
 # PHY parameters: carrier frequency from the dataset paper (Shen et al.
@@ -107,9 +120,9 @@ _SYMBOL_LEN = 1024
 _LORA_BW_HZ = 125_000.0
 _N_DEVICES = 30
 
-_SEEDS = [0, 1, 2]
-_N_EPOCHS = 100
-_EARLY_STOP_PATIENCE = 10
+_SEEDS = list(range(20))
+_N_EPOCHS = 250  # was 100; needed for patience=40 to be reachable
+_EARLY_STOP_PATIENCE = 40  # was 10; see NOTE_early_stopping_correction.md
 _VAL_FRACTION = 0.15
 _BATCH_SIZE = 64
 _N_CAL_BINS = 15
@@ -363,6 +376,15 @@ class _LightCNN(nn.Module):
         return self.fc2(x)
 
 
+def _release_mps() -> None:
+    """Drop cached MPS/Metal buffers between seeds. Pure memory hygiene: it
+    frees allocator caches only and cannot change any computed value."""
+    gc.collect()
+    if _DEVICE.type == "mps":
+        torch.mps.empty_cache()
+        torch.mps.synchronize()
+
+
 def _train_and_eval_cnn(
     x_train: np.ndarray, y_train: np.ndarray, x_test: np.ndarray, y_test: np.ndarray, seed: int
 ) -> dict:
@@ -391,6 +413,8 @@ def _train_and_eval_cnn(
     model = _LightCNN(n_classes).to(_DEVICE)
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=_N_EPOCHS)
+    # A lagging T_max would run the tail of training at ~0 LR.
+    assert scheduler.T_max == _N_EPOCHS, (scheduler.T_max, _N_EPOCHS)
     n_params = sum(p.numel() for p in model.parameters())
 
     n = xt.shape[0]
@@ -678,6 +702,11 @@ def main() -> None:
     cnn_runs = []
     for seed in _SEEDS:
         r = _train_and_eval_cnn(x_train_spec, y_train, x_test_spec, y_test, seed)
+        # Memory hygiene only -- does not touch the computation or its results.
+        # e4_synthetic_augmentation.py records two incidents where MPS-side
+        # buffers grew to 17-23 GB on this 16 GB machine across sequential
+        # trainings at this 30k scale. This run does 20 of them in one process.
+        _release_mps()
         acc = float(np.mean(r["preds"] == y_test))
         precision, recall, f1, _ = precision_recall_fscore_support(y_test, r["preds"], average="macro", zero_division=0)
         y_bin = label_binarize(y_test, classes=np.arange(_N_DEVICES))

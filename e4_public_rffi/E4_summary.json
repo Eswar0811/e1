@@ -5,22 +5,39 @@
   "n_test": 12000,
   "cnn": {
     "architecture": "3-conv-layer lightweight CNN on channel-independent spectrograms",
-    "training": "official augmented train split, stratified 85%/15% train/val split (by device), Adam (lr=1e-3) with cosine-annealing LR schedule, early stopping on val loss (patience=10), best-val-loss checkpoint restored before test evaluation, up to 100 epochs",
-    "epochs_configured": 100,
-    "epochs_run_mean": 17.0,
+    "training": "official augmented train split, stratified 85%/15% train/val split (by device), Adam (lr=1e-3) with cosine-annealing LR schedule, early stopping on val loss (patience=40), best-val-loss checkpoint restored before test evaluation, up to 250 epochs",
+    "epochs_configured": 250,
+    "epochs_run_mean": 95.95,
     "seeds": [
       0,
       1,
-      2
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
     ],
-    "accuracy_mean": 0.10152777777777777,
-    "accuracy_std": 0.031109449360382013,
-    "auroc_macro_mean": 0.8159441642720306,
-    "auroc_macro_std": 0.02976375901123431,
-    "ece_mean": 0.14154280647904507,
-    "ece_std": 0.07600954182193007,
-    "mce_primary_run": 0.273952841758728,
-    "brier_primary_run": 0.9206111284337797
+    "accuracy_mean": 0.5237208333333333,
+    "accuracy_std": 0.19672923135301984,
+    "auroc_macro_mean": 0.9651751984554597,
+    "auroc_macro_std": 0.026088976071829237,
+    "ece_mean": 0.09903973197586215,
+    "ece_std": 0.05825266211120862,
+    "mce_primary_run": 0.24014079145022799,
+    "brier_primary_run": 0.6260783729997003
   },
   "cfo_baseline": {
     "classifier": "RandomForest(n_estimators=200) on dataset-provided per-packet CFO (Hz)",
@@ -28,24 +45,41 @@
     "seeds": [
       0,
       1,
-      2
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
     ],
-    "accuracy_mean": 0.46349999999999997,
-    "accuracy_std": 6.804138174399234e-05,
-    "auroc_macro_mean": 0.7813616977969348,
-    "auroc_macro_std": 0.00045943893732514816
+    "accuracy_mean": 0.46355416666666677,
+    "accuracy_std": 7.580585582775278e-05,
+    "auroc_macro_mean": 0.7812815247844829,
+    "auroc_macro_std": 0.0010005286176117147
   },
   "cfo_vs_cnn_statistical_test": {
     "method": "Exact McNemar's test (binomial test on discordant pairs), paired on seed-0 test-set predictions",
-    "n_discordant_pairs": 6281,
-    "n10_cnn_correct_cfo_wrong": 1112,
-    "n01_cfo_correct_cnn_wrong": 5169,
-    "p_value": 0.0
+    "n_discordant_pairs": 5446,
+    "n10_cnn_correct_cfo_wrong": 3031,
+    "n01_cfo_correct_cnn_wrong": 2415,
+    "p_value": 7.277369790162371e-17
   },
   "cfo_recoverability_investigation": {
     "n_probe_packets": 450,
     "mean_dechirp_peak_to_mean_ratio": 12.290319812198545,
-    "corr_own_estimate_vs_dataset_cfo": -0.021406845206476812,
+    "corr_own_estimate_vs_dataset_cfo": -0.021406845206476822,
     "between_device_span_hz_dataset_cfo": 2544.5434448269,
     "between_device_span_hz_own_estimate": 2480.0618489583335
   }
