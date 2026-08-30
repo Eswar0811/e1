@@ -1,0 +1,111 @@
+{
+  "variant": "guide_verbatim",
+  "compensate_cfo": false,
+  "n_train_constant": 15000,
+  "synth_fractions": [
+    0.0,
+    0.3,
+    0.5,
+    0.7,
+    1.0
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "device": "mps",
+  "train_config": {
+    "optimizer": "Adam",
+    "lr": 0.001,
+    "scheduler": "cosine",
+    "early_stop": "val_loss",
+    "patience": 40,
+    "max_epochs": 250,
+    "val_fraction": 0.15,
+    "batch_size": 64,
+    "grad_clip_norm": 5.0,
+    "grad_clip_selection": "mean best-val-loss with zero divergent seeds over {none,8,5,2,1}; training-pool criteria only"
+  },
+  "real_ranges": {
+    "cfo_min": -2012.0676890031464,
+    "cfo_max": 548.4678097157739,
+    "cfo_mean": -1320.426638613722,
+    "cfo_std": 430.95128254685335,
+    "rss_min": -23.0,
+    "rss_max": -14.0
+  },
+  "real_post_compensation_residual": null,
+  "realism_gate": {
+    "part_a_pass": true,
+    "synth_recoverable_cfo_span_hz": 2059.326171875,
+    "part_c_pass": false,
+    "part_b_acc": 0.0325,
+    "part_b_p_value": 0.7013561877628298,
+    "part_b_auroc": 0.5028601760057473,
+    "chance": 0.03333333333333333,
+    "real_train_acc": 0.6191666666666666,
+    "part_b_above_chance": false,
+    "part_b_below_real": true,
+    "part_b_pass": false,
+    "pass": false
+  },
+  "cfo_baseline_reference": {
+    "accuracy": 0.46191666666666664,
+    "precision_macro": 0.5386696945007965,
+    "recall_macro": 0.4619166666666666,
+    "f1_macro": 0.4527348602075942,
+    "auroc_macro": 0.7905401364942528,
+    "ece": 0.4692914500661377,
+    "brier": 0.9624444801202233
+  },
+  "per_fraction": [
+    {
+      "synth_fraction": 0.0,
+      "accuracy_mean": 0.4593888888888889,
+      "accuracy_std": 0.20585806756472155,
+      "auroc_mean": 0.9577408309386973,
+      "auroc_std": 0.028798858783228732,
+      "ece_mean": 0.0839857425611052,
+      "n_diverged": 0
+    },
+    {
+      "synth_fraction": 0.3,
+      "accuracy_mean": 0.45505555555555555,
+      "accuracy_std": 0.0947095828973636,
+      "auroc_mean": 0.9481181513409961,
+      "auroc_std": 0.02222226872760675,
+      "ece_mean": 0.15447752609952456,
+      "n_diverged": 0
+    },
+    {
+      "synth_fraction": 0.5,
+      "accuracy_mean": 0.18072222222222223,
+      "accuracy_std": 0.19473873760997304,
+      "auroc_mean": 0.7935704825191571,
+      "auroc_std": 0.10696628009052044,
+      "ece_mean": 0.09644009825421702,
+      "n_diverged": 0
+    },
+    {
+      "synth_fraction": 0.7,
+      "accuracy_mean": 0.16447222222222221,
+      "accuracy_std": 0.045099914798309916,
+      "auroc_mean": 0.7820414212164751,
+      "auroc_std": 0.025194373890491912,
+      "ece_mean": 0.07666728054452689,
+      "n_diverged": 0
+    },
+    {
+      "synth_fraction": 1.0,
+      "accuracy_mean": 0.03205555555555555,
+      "accuracy_std": 0.0020705161281760263,
+      "auroc_mean": 0.509317674808429,
+      "auroc_std": 0.005374844231603304,
+      "ece_mean": 0.8893144187455376,
+      "n_diverged": 0
+    }
+  ],
+  "n_diverged_total": 0,
+  "test_access_log_len": 17
+}

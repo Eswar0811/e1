@@ -1,0 +1,6 @@
+metric,real_range,synthetic_range,within_real_range
+per-device CFO (Hz),"[-2004.1, 539.0]","[-1995.1, 445.1]",True
+per-device CFO jitter std (Hz),"[2.8, 34.1]","[4.5, 34.0]",True
+"I/Q amp imbalance, per-packet spread (dB, std)","0.396 (real per-packet std; per-device mean ~0, already compensated)","1.368 (per-packet std, includes injected per-device offset up to +/-2 dB)",N/A -- synthetic intentionally injects a per-device fingerprint the compensated real samples no longer carry (see note)
+"I/Q phase imbalance, per-packet spread (deg, std)","2.584 (real per-packet std; per-device mean ~0, already compensated)","3.541 (per-packet std, includes injected per-device offset up to +/-5 deg)",N/A -- see note above
+dechirp spectral-concentration proxy (dB),"9.08+/-0.08 (range [8.61, 9.32])","7.19+/-1.41 (range [3.67, 9.18])",True

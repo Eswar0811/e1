@@ -1,0 +1,75 @@
+{
+  "task": "E4b synthetic LoRa augmentation, evaluated on real test set only",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_per_device_synthetic": 1000,
+  "generator_seed": 12345,
+  "snr_db_range": [
+    6.0,
+    20.0
+  ],
+  "real_physics_measured": {
+    "cfo_hz_min": -2012.0676890031464,
+    "cfo_hz_max": 548.4678097157739,
+    "cfo_per_device_mean_min": -2004.148720865137,
+    "cfo_per_device_mean_max": 539.0277816083562,
+    "cfo_per_device_std_min": 2.8485732255235594,
+    "cfo_per_device_std_max": 34.12484818424843,
+    "dechirp_snr_proxy_db_mean": 9.083396273475701,
+    "dechirp_snr_proxy_db_std": 0.0801316142416114,
+    "dechirp_snr_proxy_db_min": 8.605560548874587,
+    "dechirp_snr_proxy_db_max": 9.31773233182813,
+    "amp_imbalance_db_per_packet_std": 0.39581452470529754,
+    "phase_imbalance_deg_per_packet_std": 2.584385196498173,
+    "amp_imbalance_db_per_device_mean_min": -0.02483635816647608,
+    "amp_imbalance_db_per_device_mean_max": 0.0352277473320621,
+    "phase_imbalance_deg_per_device_mean_min": -0.15291094777500958,
+    "phase_imbalance_deg_per_device_mean_max": 0.23397684552489426
+  },
+  "conditions": {
+    "real_only": {
+      "accuracy_mean": 0.25713888888888886,
+      "accuracy_std": 0.19315545576709087,
+      "auroc_macro_mean": 0.8771256764846743,
+      "auroc_macro_std": 0.12214015009605653,
+      "ece_mean": 0.14938162235087812,
+      "ece_std": 0.07392275925689712
+    },
+    "real_plus_synthetic": {
+      "accuracy_mean": 0.2251944444444444,
+      "accuracy_std": 0.19681160501954748,
+      "auroc_macro_mean": 0.8273426329022988,
+      "auroc_macro_std": 0.10620629838079182,
+      "ece_mean": 0.10820975730423293,
+      "ece_std": 0.11064547879984545
+    },
+    "synthetic_only": {
+      "accuracy_mean": 0.033138888888888864,
+      "accuracy_std": 0.0003367876570272611,
+      "auroc_macro_mean": 0.5198583524904214,
+      "auroc_macro_std": 0.006250003642306688,
+      "ece_mean": 0.7333729687771865,
+      "ece_std": 0.20362661585896
+    }
+  },
+  "augmentation_effect": {
+    "accuracy_delta_pp": -3.194444444444447,
+    "auroc_delta": -0.04978304358237551,
+    "helped_accuracy": false,
+    "helped_auroc": false
+  },
+  "synthetic_sanity_guard": {
+    "chance": 0.03333333333333333,
+    "above_chance": false,
+    "below_real": true,
+    "pass": false
+  },
+  "cfo_baseline_reference": {
+    "accuracy_mean": 0.46349999999999997,
+    "accuracy_std": 6.804138174399234e-05,
+    "auroc_macro_mean": 0.7813616977969348
+  }
+}
