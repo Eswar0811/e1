@@ -50,3 +50,11 @@ authentication/data/
 htmlcov/
 fog/docs/sphinx/_build/
 .mypy_cache/
+
+# Large archives: raw datasets and export bundles stay out of git, per the
+# convention documented in e4_public_rffi/e4_paper_pipeline.py. GitHub also
+# hard-blocks any single file over 100 MB, so committing these would make the
+# branch unpushable. Kept on disk, just untracked.
+#   LoRa_RFFI.zip                        15 GB  public LoRa_RFFI dataset
+#   EHCLAP_COMPLETE_RESULTS_ARCHIVE_*    731 MB  export of the tracked ehclap_results/
+*.zip
