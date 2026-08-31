@@ -17,7 +17,7 @@ if len(iq) % 2:
 iq = iq.reshape(-1,2)
 
 samples = (iq[:,0]-127.5) + 1j*(iq[:,1]-127.5)
-
+    
 print("="*60)
 print("EH-CLAP Capture Quality Check")
 print("="*60)
